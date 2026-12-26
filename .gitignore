@@ -7,5 +7,6 @@ public/
 .deploy*/
 _multiconfig.yml
 .history/
-themes/
+themes/*
+!themes/paper-tui/
 .vscode

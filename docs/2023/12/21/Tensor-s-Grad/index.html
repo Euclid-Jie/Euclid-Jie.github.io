@@ -1,183 +1,76 @@
 <!DOCTYPE html>
-<html lang=en>
+<html lang="zh-CN">
 <head>
-    <!-- so meta -->
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="HandheldFriendly" content="True">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
-    <meta name="description" content="何为梯度 grad记录loss对参数的偏导，用于更新参数，模型训练的时候，默认为参数创建，可以使用tensor.requires_grad查询张量是否带梯度 123456789101112import torchtensor_demo &#x3D; torch.tensor([[1,2,3],[4,5,6]])# 返回False说明不带gradtensor_demo.requires_grad# 创建一个带">
-<meta property="og:type" content="article">
-<meta property="og:title" content="Tensor&#39;s Grad">
-<meta property="og:url" content="https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/index.html">
-<meta property="og:site_name" content="Euclid Jie&#39;s Blog">
-<meta property="og:description" content="何为梯度 grad记录loss对参数的偏导，用于更新参数，模型训练的时候，默认为参数创建，可以使用tensor.requires_grad查询张量是否带梯度 123456789101112import torchtensor_demo &#x3D; torch.tensor([[1,2,3],[4,5,6]])# 返回False说明不带gradtensor_demo.requires_grad# 创建一个带">
-<meta property="og:locale" content="en_US">
-<meta property="article:published_time" content="2023-12-21T15:14:34.000Z">
-<meta property="article:modified_time" content="2023-12-22T12:54:46.432Z">
-<meta property="article:author" content="Euclid Jie">
-<meta property="article:tag" content="python">
-<meta property="article:tag" content="torch">
-<meta name="twitter:card" content="summary">
-    
-    
-      
-        
-          
-            <link rel="shortcut icon" href="https://www.gravatar.com/avatar/cea783e2485ab0708fb920ef9ca7faae?s=48">
-          
-        
-      
-      
-        
-          
-            <link rel="icon" type="image/png" href="https://www.gravatar.com/avatar/cea783e2485ab0708fb920ef9ca7faae?s=192" sizes="192x192">
-          
-        
-      
-      
-        
-          
-            <link rel="apple-touch-icon" sizes="180x180" href="https://www.gravatar.com/avatar/cea783e2485ab0708fb920ef9ca7faae?s=180">
-          
-        
-      
-    
-    <!-- title -->
-    <title>Tensor&#39;s Grad</title>
-    <!-- async scripts -->
-    <!-- Google Analytics -->
-
-
-    <!-- Umami Analytics -->
-
-
-    <!-- styles -->
-    
-<link rel="stylesheet" href="/css/style.css">
-
-    <!-- persian styles -->
-    
-    <!-- rss -->
-    
-    
-	<!-- mathjax -->
-	
-		<script type="text/x-mathjax-config">
-		  MathJax.Hub.Config({
-			tex2jax: {
-			  skipTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
-			  inlineMath: [['$','$']]
-			}
-		  });
-		</script>
-		<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML' async></script>
-	
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6feb">
+  
+  <title>Tensor&#39;s Grad · Euclid Jie&#39;s Blog</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231f6feb'/%3E%3Ctext x='50' y='67' font-family='monospace' font-size='44' font-weight='700' fill='%23fff' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/paper-tui.css">
+  
 <meta name="generator" content="Hexo 7.3.0"></head>
 
-<body class="max-width mx-auto px3 ltr">
+<body>
+  <div class="app">
+    <header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">EUCLID</span>
+    <span class="brand-text">blog:// euclid-jie</span>
     
-      <div id="header-post">
-  <a id="menu-icon" href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="menu-icon-tablet" href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="top-icon-tablet" href="#" aria-label="Top" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
-  <span id="menu">
-    <span id="nav">
-      <ul>
-        <!--
-       --><li><a href="/">Home</a></li><!--
-     --><!--
-       --><li><a href="/about/">About</a></li><!--
-     --><!--
-       --><li><a href="/archives/">Writing</a></li><!--
-     --><!--
-       --><li><a target="_blank" rel="noopener" href="http://github.com/Euclid-Jie">Projects</a></li><!--
-     -->
-      </ul>
-    </span>
-    <br/>
-    <span id="actions">
-      <ul>
-        
-        <li><a class="icon" aria-label="Previous post" href="/2023/12/22/PCA-impl-with-python/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
-        
-        
-        <li><a class="icon" aria-label="Next post" href="/2023/10/26/demo-markdown-format-test/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
-        
-        <li><a class="icon" aria-label="Back to top" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
-        <li><a class="icon" aria-label="Share post" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
-      </ul>
-      <span id="i-prev" class="info" style="display:none;">Previous post</span>
-      <span id="i-next" class="info" style="display:none;">Next post</span>
-      <span id="i-top" class="info" style="display:none;">Back to top</span>
-      <span id="i-share" class="info" style="display:none;">Share post</span>
-    </span>
-    <br/>
-    <div id="share" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&text=Tensor&#39;s Grad"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&title=Tensor&#39;s Grad"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&is_video=false&description=Tensor&#39;s Grad"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=Tensor&#39;s Grad&body=Check out this article: https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&title=Tensor&#39;s Grad"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&title=Tensor&#39;s Grad"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&title=Tensor&#39;s Grad"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&title=Tensor&#39;s Grad"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&name=Tensor&#39;s Grad&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&t=Tensor&#39;s Grad"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
-</ul>
+      <span class="brand-sub">notes · tools · engineering</span>
+    
+  </a>
+  <nav class="top-nav" aria-label="主导航">
+    
+      <a class="btn" href="/">首页</a>
+    
+      <a class="btn" href="/archives/">归档</a>
+    
+      <a class="btn" href="/tags/">标签</a>
+    
+      <a class="btn" href="/about/">关于</a>
+    
+    
+      <a class="btn" href="https://github.com/Euclid-Jie" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    
+  </nav>
+</header>
 
-    </div>
-    
-    
-      <div id="toc">
-        <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%95%E4%B8%BA%E6%A2%AF%E5%BA%A6-grad"><span class="toc-number">1.</span> <span class="toc-text">何为梯度 grad</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#grad%E6%9C%89%E4%BB%80%E4%B9%88%E7%94%A8"><span class="toc-number">2.</span> <span class="toc-text">grad有什么用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%85%E7%A9%BA%E5%8D%95%E4%B8%AA%E5%BC%A0%E9%87%8F%E7%9A%84grad"><span class="toc-number">3.</span> <span class="toc-text">清空单个张量的grad</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B0%86grad-%E8%BD%AC%E4%B8%BA-feature-importance"><span class="toc-number">4.</span> <span class="toc-text">将grad 转为 feature importance</span></a></li></ol>
+    <main class="wrap">
+      
+
+<div class="post-grid">
+  <article class="panel" itemscope itemtype="http://schema.org/BlogPosting">
+    <header class="post-header">
+      <div class="hero-cmd">
+        <span class="prompt">euclid@blog</span>:~/posts$ cat 2023/12/21/Tensor-s-Grad.md
       </div>
-    
-  </span>
-</div>
-
-    
-    <div class="content index py4 ">
+      <h1 class="post-title" itemprop="headline">Tensor&#39;s Grad</h1>
+      <div class="post-meta-bar">
+        <span class="post-meta-item">DATE <strong>2023-12-21</strong></span>
+        <span class="post-meta-item">WORDS <strong>793</strong></span>
+        <span class="post-meta-item">EST <strong>~2 min</strong></span>
         
-        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
-  <header>
-    
-    <h1 class="posttitle p-name" itemprop="name headline">
-        Tensor&#39;s Grad
-    </h1>
-
-
-
-    <div class="meta">
-      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
-        <span class="p-name" itemprop="name">Euclid Jie</span>
-      </span>
-      
-    <div class="postdate">
-      
-        <time datetime="2023-12-21T15:14:34.000Z" class="dt-published" itemprop="datePublished">2023-12-21</time>
         
-      
-    </div>
+          <a class="mini-tag" href="/tags/python/">#python</a>
+        
+          <a class="mini-tag" href="/tags/torch/">#torch</a>
+        
+      </div>
+    </header>
 
+    
+    <details class="mobile-toc">
+      <summary>▌ OUTLINE // 展开目录</summary>
+      <nav class="toc-list" aria-label="文章目录">
+        <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%95%E4%B8%BA%E6%A2%AF%E5%BA%A6-grad"><span class="toc-text">何为梯度 grad</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#grad%E6%9C%89%E4%BB%80%E4%B9%88%E7%94%A8"><span class="toc-text">grad有什么用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%85%E7%A9%BA%E5%8D%95%E4%B8%AA%E5%BC%A0%E9%87%8F%E7%9A%84grad"><span class="toc-text">清空单个张量的grad</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B0%86grad-%E8%BD%AC%E4%B8%BA-feature-importance"><span class="toc-text">将grad 转为 feature importance</span></a></li></ol>
+      </nav>
+    </details>
+    
 
-      
-
-      
-    <div class="article-tag">
-        <i class="fa-solid fa-tag"></i>
-        <a class="p-category" href="/tags/python/" rel="tag">python</a>, <a class="p-category" href="/tags/torch/" rel="tag">torch</a>
-    </div>
-
-
-    </div>
-  </header>
-  
-
-  <div class="content e-content" itemprop="articleBody">
-    <h3 id="何为梯度-grad"><a href="#何为梯度-grad" class="headerlink" title="何为梯度 grad"></a>何为梯度 <code>grad</code></h3><p>记录<code>loss</code>对参数的偏导，用于更新参数，模型训练的时候，默认为参数创建，可以使用<code>tensor.requires_grad</code>查询张量是否带梯度</p>
+    <div class="prose" itemprop="articleBody">
+      <h3 id="何为梯度-grad"><a href="#何为梯度-grad" class="headerlink" title="何为梯度 grad"></a>何为梯度 <code>grad</code></h3><p>记录<code>loss</code>对参数的偏导，用于更新参数，模型训练的时候，默认为参数创建，可以使用<code>tensor.requires_grad</code>查询张量是否带梯度</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> torch</span><br><span class="line">tensor_demo = torch.tensor([[<span class="number">1</span>,<span class="number">2</span>,<span class="number">3</span>],[<span class="number">4</span>,<span class="number">5</span>,<span class="number">6</span>]])</span><br><span class="line"><span class="comment"># 返回False说明不带grad</span></span><br><span class="line">tensor_demo.requires_grad</span><br><span class="line"></span><br><span class="line"><span class="comment"># 创建一个带有grad的张量</span></span><br><span class="line"><span class="comment"># 注意，int不能带有grad，故使用float32</span></span><br><span class="line">tensor_demo = torch.tensor(</span><br><span class="line">    [[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>], [<span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>]], dtype=torch.float32, requires_grad=<span class="literal">True</span></span><br><span class="line">)</span><br><span class="line"><span class="comment"># 返回True说明这是一个带grad的张量</span></span><br><span class="line">tensor_demo.requires_grad</span><br></pre></td></tr></table></figure>
 
 <h3 id="grad有什么用"><a href="#grad有什么用" class="headerlink" title="grad有什么用"></a><code>grad</code>有什么用</h3><p>可以利用<code>torch</code>的自动求导特性，得到<code>loss</code>关于次参数的导数，并利用此导数进行参数更新</p>
@@ -225,143 +118,74 @@
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">grad = input_feature.grad</span><br><span class="line">grad.<span class="built_in">abs</span>().<span class="built_in">sum</span>(axis=(<span class="number">0</span>, <span class="number">1</span>)) / grad.<span class="built_in">abs</span>().<span class="built_in">sum</span>()</span><br></pre></td></tr></table></figure></li>
 </ol>
 
-  </div>
-</article>
-
-
-
-        
-          <div id="footer-post-container">
-  <div id="footer-post">
-
-    <div id="nav-footer" style="display: none">
-      <ul>
-        
-          <li><a href="/">Home</a></li>
-        
-          <li><a href="/about/">About</a></li>
-        
-          <li><a href="/archives/">Writing</a></li>
-        
-          <li><a target="_blank" rel="noopener" href="http://github.com/Euclid-Jie">Projects</a></li>
-        
-      </ul>
     </div>
 
+    <nav class="post-nav" aria-label="上下篇导航">
+      
+        <a class="post-nav-card prev" href="/2023/12/22/PCA-impl-with-python/">
+          <span class="post-nav-dir">← NEWER</span>
+          <span class="post-nav-title">PCA impl with python</span>
+        </a>
+      
+      
+        <a class="post-nav-card next" href="/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/">
+          <span class="post-nav-dir">OLDER →</span>
+          <span class="post-nav-title">hexo blog 实现</span>
+        </a>
+      
+    </nav>
+  </article>
+
+  <aside class="post-aside">
     
+      <section class="panel aside-toc">
+        <div class="panel-head">
+          <h2>OUTLINE // 目录</h2>
+        </div>
+        <nav class="toc-list" aria-label="文章目录">
+          <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%95%E4%B8%BA%E6%A2%AF%E5%BA%A6-grad"><span class="toc-text">何为梯度 grad</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#grad%E6%9C%89%E4%BB%80%E4%B9%88%E7%94%A8"><span class="toc-text">grad有什么用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%85%E7%A9%BA%E5%8D%95%E4%B8%AA%E5%BC%A0%E9%87%8F%E7%9A%84grad"><span class="toc-text">清空单个张量的grad</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B0%86grad-%E8%BD%AC%E4%B8%BA-feature-importance"><span class="toc-text">将grad 转为 feature importance</span></a></li></ol>
+        </nav>
+      </section>
     
-      <div id="toc-footer" style="display: none">
-        <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%95%E4%B8%BA%E6%A2%AF%E5%BA%A6-grad"><span class="toc-number">1.</span> <span class="toc-text">何为梯度 grad</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#grad%E6%9C%89%E4%BB%80%E4%B9%88%E7%94%A8"><span class="toc-number">2.</span> <span class="toc-text">grad有什么用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%85%E7%A9%BA%E5%8D%95%E4%B8%AA%E5%BC%A0%E9%87%8F%E7%9A%84grad"><span class="toc-number">3.</span> <span class="toc-text">清空单个张量的grad</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B0%86grad-%E8%BD%AC%E4%B8%BA-feature-importance"><span class="toc-number">4.</span> <span class="toc-text">将grad 转为 feature importance</span></a></li></ol>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="cyan">META // 信息</h2>
       </div>
-    
-
-    <div id="share-footer" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&text=Tensor&#39;s Grad"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&title=Tensor&#39;s Grad"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&is_video=false&description=Tensor&#39;s Grad"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=Tensor&#39;s Grad&body=Check out this article: https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&title=Tensor&#39;s Grad"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&title=Tensor&#39;s Grad"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&title=Tensor&#39;s Grad"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&title=Tensor&#39;s Grad"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&name=Tensor&#39;s Grad&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://euclid-jie.github.io/2023/12/21/Tensor-s-Grad/&t=Tensor&#39;s Grad"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
-</ul>
-
-    </div>
-
-    <div id="actions-footer">
-        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> Menu</a>
-        
-          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> TOC</a>
-        
-        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> Share</a>
-        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> Top</a>
-    </div>
-
-  </div>
+      <div class="aside-kv">
+        <div class="aside-kv-row"><span>作者</span><b>Euclid Jie</b></div>
+        <div class="aside-kv-row"><span>发布</span><b>2023-12-21</b></div>
+        <div class="aside-kv-row"><span>字数</span><b>793</b></div>
+        <div class="aside-kv-row"><span>阅读</span><b>~2 min</b></div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <a class="btn" href="/">← 首页</a>
+        <a class="btn" href="/archives/">归档</a>
+      </div>
+    </section>
+  </aside>
 </div>
 
-        
-        <footer id="footer">
-  <div class="footer-left">
-    Copyright &copy;
+    </main>
     
+<footer class="tui-footer">
+  <span class="ok">● ONLINE</span>
+  <span class="sep">|</span>
+  <span class="path">~/2023/12/21/Tensor-s-Grad/</span>
+  
+    <span class="sep">|</span>
+    <span>READ <span class="prog" id="read-progress">0%</span></span>
+  
+  <span class="right">
+    <span class="hide-sm">© 2023–2026 Euclid Jie</span>
     
-    2023-2026
-    Euclid Jie
-  </div>
-  <div class="footer-right">
-    <nav>
-      <ul>
-        <!--
-       --><li><a href="/">Home</a></li><!--
-     --><!--
-       --><li><a href="/about/">About</a></li><!--
-     --><!--
-       --><li><a href="/archives/">Writing</a></li><!--
-     --><!--
-       --><li><a target="_blank" rel="noopener" href="http://github.com/Euclid-Jie">Projects</a></li><!--
-     -->
-      </ul>
-    </nav>
-  </div>
+      <a href="mailto:ouweijie123@outlook.com" class="hide-sm">Email</a>
+    
+    <button type="button" class="tui-top-btn" id="tui-top-btn">↑ TOP</button>
+  </span>
 </footer>
 
-    </div>
-    <!-- styles -->
-
-
-
-  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
-
-
-    <!-- jquery -->
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
-
-
-
-
-<!-- clipboard -->
-
-  
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
-  
-  <script type="text/javascript">
-  $(function() {
-    // copy-btn HTML
-    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"Copy to clipboard!\">";
-    btn += '<i class="fa-regular fa-clone"></i>';
-    btn += '</span>';
-    // mount it!
-    $(".highlight table").before(btn);
-    var clip = new ClipboardJS('.btn-copy', {
-      text: function(trigger) {
-        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
-      }
-    });
-    clip.on('success', function(e) {
-      e.trigger.setAttribute('aria-label', "Copied!");
-      e.clearSelection();
-    })
-  })
-  </script>
-
-
-<script src="/js/main.js"></script>
-
-<!-- search -->
-
-<!-- Baidu Analytics -->
-
-<!-- Cloudflare Analytics -->
-
-<!-- Disqus Comments -->
-
-<!-- utterances Comments -->
-
+  </div>
+  <script src="/js/paper-tui.js"></script>
 </body>
 </html>

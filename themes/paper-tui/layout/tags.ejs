@@ -1,0 +1,36 @@
+<%
+  var tags = site.tags.sort('length', -1).toArray();
+  var cats = site.categories.sort('length', -1).toArray();
+%>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-cmd"><span class="prompt"><%= theme.hero_prompt || 'euclid@blog' %></span>:~$ find tags/ categories/ -maxdepth 1</div>
+    <h1 class="hero-title">标签与分类</h1>
+    <div class="hero-sub">共 <strong><%= cats.length %></strong> 个分类、<strong><%= tags.length %></strong> 个标签。</div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2 class="purple">CATEGORIES // 分类</h2>
+    <div class="head-meta"><%= cats.length %> 个</div>
+  </div>
+  <div class="chips">
+    <% cats.forEach(function (c) { %>
+      <a class="pill <%= cat_color(c.name) %>" href="<%- url_for(c.path) %>"><%= c.name %> · <%= c.length %></a>
+    <% }); %>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2 class="cyan">TAGS // 标签</h2>
+    <div class="head-meta"><%= tags.length %> 个</div>
+  </div>
+  <div class="chips">
+    <% tags.forEach(function (t) { %>
+      <a class="chip" href="<%- url_for(t.path) %>"><span>#<%= t.name %></span><b><%= t.length %></b></a>
+    <% }); %>
+  </div>
+</section>

@@ -1,0 +1,87 @@
+<%
+  var stats = word_stats(page.content);
+  var tocHtml = toc(page.content, { list_number: false, max_depth: 3 });
+  var postCats = page.categories ? page.categories.toArray() : [];
+  var postTags = page.tags ? page.tags.toArray() : [];
+%>
+
+<div class="post-grid">
+  <article class="panel" itemscope itemtype="http://schema.org/BlogPosting">
+    <header class="post-header">
+      <div class="hero-cmd">
+        <span class="prompt"><%= theme.hero_prompt || 'euclid@blog' %></span>:~/posts$ cat <%= date(page.date, 'YYYY/MM/DD') %>/<%= page.slug %>.md
+      </div>
+      <h1 class="post-title" itemprop="headline"><%= page.title %></h1>
+      <div class="post-meta-bar">
+        <span class="post-meta-item">DATE <strong><%= date(page.date, 'YYYY-MM-DD') %></strong></span>
+        <span class="post-meta-item">WORDS <strong><%= stats.words %></strong></span>
+        <span class="post-meta-item">EST <strong>~<%= stats.minutes %> min</strong></span>
+        <% postCats.forEach(function (c) { %>
+          <a class="pill <%= cat_color(c.name) %>" href="<%- url_for(c.path) %>"><%= c.name %></a>
+        <% }); %>
+        <% postTags.forEach(function (t) { %>
+          <a class="mini-tag" href="<%- url_for(t.path) %>">#<%= t.name %></a>
+        <% }); %>
+      </div>
+    </header>
+
+    <% if (tocHtml) { %>
+    <details class="mobile-toc">
+      <summary>▌ OUTLINE // 展开目录</summary>
+      <nav class="toc-list" aria-label="文章目录">
+        <%- tocHtml %>
+      </nav>
+    </details>
+    <% } %>
+
+    <div class="prose" itemprop="articleBody">
+      <%- page.content %>
+    </div>
+
+    <nav class="post-nav" aria-label="上下篇导航">
+      <% if (page.prev) { %>
+        <a class="post-nav-card prev" href="<%- url_for(page.prev.path) %>">
+          <span class="post-nav-dir">← NEWER</span>
+          <span class="post-nav-title"><%= page.prev.title %></span>
+        </a>
+      <% } else { %>
+        <div></div>
+      <% } %>
+      <% if (page.next) { %>
+        <a class="post-nav-card next" href="<%- url_for(page.next.path) %>">
+          <span class="post-nav-dir">OLDER →</span>
+          <span class="post-nav-title"><%= page.next.title %></span>
+        </a>
+      <% } %>
+    </nav>
+  </article>
+
+  <aside class="post-aside">
+    <% if (tocHtml) { %>
+      <section class="panel aside-toc">
+        <div class="panel-head">
+          <h2>OUTLINE // 目录</h2>
+        </div>
+        <nav class="toc-list" aria-label="文章目录">
+          <%- tocHtml %>
+        </nav>
+      </section>
+    <% } %>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="cyan">META // 信息</h2>
+      </div>
+      <div class="aside-kv">
+        <div class="aside-kv-row"><span>作者</span><b><%= page.author || config.author %></b></div>
+        <div class="aside-kv-row"><span>发布</span><b><%= date(page.date, 'YYYY-MM-DD') %></b></div>
+        <div class="aside-kv-row"><span>字数</span><b><%= stats.words %></b></div>
+        <div class="aside-kv-row"><span>阅读</span><b>~<%= stats.minutes %> min</b></div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <a class="btn" href="<%- url_for('/') %>">← 首页</a>
+        <a class="btn" href="<%- url_for('/archives/') %>">归档</a>
+      </div>
+    </section>
+  </aside>
+</div>

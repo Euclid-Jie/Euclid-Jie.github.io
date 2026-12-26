@@ -1,0 +1,12 @@
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-cmd"><span class="prompt"><%= theme.hero_prompt || 'euclid@blog' %></span>:~$ cat <%= page.title ? page.title.toLowerCase() : 'page' %>.md</div>
+    <h1 class="hero-title"><%= page.title || config.title %></h1>
+  </div>
+</section>
+
+<article class="panel">
+  <div class="prose">
+    <%- page.content %>
+  </div>
+</article>

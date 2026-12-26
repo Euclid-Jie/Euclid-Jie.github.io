@@ -1,0 +1,25 @@
+<%
+  var startYear = theme.copyright_start || 2023;
+  var endYear = new Date().getFullYear();
+  var yearSpan = endYear > startYear ? (startYear + '–' + endYear) : String(startYear);
+  var routePath = '~/' + (page.path || 'index').replace(/index\.html$/, '');
+%>
+<footer class="tui-footer">
+  <span class="ok">● ONLINE</span>
+  <span class="sep">|</span>
+  <span class="path"><%= routePath %></span>
+  <% if (is_post()) { %>
+    <span class="sep">|</span>
+    <span>READ <span class="prog" id="read-progress">0%</span></span>
+  <% } else { %>
+    <span class="sep hide-sm">|</span>
+    <span class="hide-sm"><%= site.posts.length %> posts · <%= site.tags.length %> tags</span>
+  <% } %>
+  <span class="right">
+    <span class="hide-sm">© <%= yearSpan %> <%= config.author %></span>
+    <% if (theme.links && theme.links.email) { %>
+      <a href="<%- theme.links.email %>" class="hide-sm">Email</a>
+    <% } %>
+    <button type="button" class="tui-top-btn" id="tui-top-btn">↑ TOP</button>
+  </span>
+</footer>

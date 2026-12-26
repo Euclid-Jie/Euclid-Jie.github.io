@@ -1,183 +1,76 @@
 <!DOCTYPE html>
-<html lang=en>
+<html lang="zh-CN">
 <head>
-    <!-- so meta -->
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="HandheldFriendly" content="True">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
-    <meta name="description" content="主要参照于此文，但是针对自己的需求做了一些改变   更新（2026-09）：现在不再全局安装 hexo，改为用 package.json 里的 npm 脚本调用项目内的 Hexo。原因见下面「本地写作命令速查」。  本地写作命令速查（2026-09 更新）所有命令都在博客仓库根目录（Euclid-Jie.github.io）下执行。    作用 现在的命令 对应的原生命令    新建文章 npm">
-<meta property="og:type" content="article">
-<meta property="og:title" content="hexo blog 实现">
-<meta property="og:url" content="https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/index.html">
-<meta property="og:site_name" content="Euclid Jie&#39;s Blog">
-<meta property="og:description" content="主要参照于此文，但是针对自己的需求做了一些改变   更新（2026-09）：现在不再全局安装 hexo，改为用 package.json 里的 npm 脚本调用项目内的 Hexo。原因见下面「本地写作命令速查」。  本地写作命令速查（2026-09 更新）所有命令都在博客仓库根目录（Euclid-Jie.github.io）下执行。    作用 现在的命令 对应的原生命令    新建文章 npm">
-<meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://euclid-picgo.oss-cn-shenzhen.aliyuncs.com/image/202310152308113.png">
-<meta property="article:published_time" content="2023-10-15T14:08:30.000Z">
-<meta property="article:modified_time" content="2026-09-28T04:21:09.357Z">
-<meta property="article:author" content="Euclid Jie">
-<meta property="article:tag" content="node">
-<meta property="article:tag" content="hexo">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://euclid-picgo.oss-cn-shenzhen.aliyuncs.com/image/202310152308113.png">
-    
-    
-      
-        
-          
-            <link rel="shortcut icon" href="https://www.gravatar.com/avatar/cea783e2485ab0708fb920ef9ca7faae?s=48">
-          
-        
-      
-      
-        
-          
-            <link rel="icon" type="image/png" href="https://www.gravatar.com/avatar/cea783e2485ab0708fb920ef9ca7faae?s=192" sizes="192x192">
-          
-        
-      
-      
-        
-          
-            <link rel="apple-touch-icon" sizes="180x180" href="https://www.gravatar.com/avatar/cea783e2485ab0708fb920ef9ca7faae?s=180">
-          
-        
-      
-    
-    <!-- title -->
-    <title>hexo blog 实现</title>
-    <!-- async scripts -->
-    <!-- Google Analytics -->
-
-
-    <!-- Umami Analytics -->
-
-
-    <!-- styles -->
-    
-<link rel="stylesheet" href="/css/style.css">
-
-    <!-- persian styles -->
-    
-    <!-- rss -->
-    
-    
-	<!-- mathjax -->
-	
-		<script type="text/x-mathjax-config">
-		  MathJax.Hub.Config({
-			tex2jax: {
-			  skipTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
-			  inlineMath: [['$','$']]
-			}
-		  });
-		</script>
-		<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML' async></script>
-	
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6feb">
+  
+  <title>hexo blog 实现 · Euclid Jie&#39;s Blog</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231f6feb'/%3E%3Ctext x='50' y='67' font-family='monospace' font-size='44' font-weight='700' fill='%23fff' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/paper-tui.css">
+  
 <meta name="generator" content="Hexo 7.3.0"></head>
 
-<body class="max-width mx-auto px3 ltr">
+<body>
+  <div class="app">
+    <header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">EUCLID</span>
+    <span class="brand-text">blog:// euclid-jie</span>
     
-      <div id="header-post">
-  <a id="menu-icon" href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="menu-icon-tablet" href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="top-icon-tablet" href="#" aria-label="Top" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
-  <span id="menu">
-    <span id="nav">
-      <ul>
-        <!--
-       --><li><a href="/">Home</a></li><!--
-     --><!--
-       --><li><a href="/about/">About</a></li><!--
-     --><!--
-       --><li><a href="/archives/">Writing</a></li><!--
-     --><!--
-       --><li><a target="_blank" rel="noopener" href="http://github.com/Euclid-Jie">Projects</a></li><!--
-     -->
-      </ul>
-    </span>
-    <br/>
-    <span id="actions">
-      <ul>
-        
-        <li><a class="icon" aria-label="Previous post" href="/2023/10/26/demo-markdown-format-test/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
-        
-        
-        <li><a class="icon" aria-label="Back to top" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
-        <li><a class="icon" aria-label="Share post" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
-      </ul>
-      <span id="i-prev" class="info" style="display:none;">Previous post</span>
-      <span id="i-next" class="info" style="display:none;">Next post</span>
-      <span id="i-top" class="info" style="display:none;">Back to top</span>
-      <span id="i-share" class="info" style="display:none;">Share post</span>
-    </span>
-    <br/>
-    <div id="share" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&text=hexo blog 实现"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&title=hexo blog 实现"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&is_video=false&description=hexo blog 实现"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=hexo blog 实现&body=Check out this article: https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&title=hexo blog 实现"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&title=hexo blog 实现"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&title=hexo blog 实现"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&title=hexo blog 实现"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&name=hexo blog 实现&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&t=hexo blog 实现"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
-</ul>
+      <span class="brand-sub">notes · tools · engineering</span>
+    
+  </a>
+  <nav class="top-nav" aria-label="主导航">
+    
+      <a class="btn" href="/">首页</a>
+    
+      <a class="btn" href="/archives/">归档</a>
+    
+      <a class="btn" href="/tags/">标签</a>
+    
+      <a class="btn" href="/about/">关于</a>
+    
+    
+      <a class="btn" href="https://github.com/Euclid-Jie" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    
+  </nav>
+</header>
 
-    </div>
-    
-    
-      <div id="toc">
-        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E5%86%99%E4%BD%9C%E5%91%BD%E4%BB%A4%E9%80%9F%E6%9F%A5%EF%BC%882026-09-%E6%9B%B4%E6%96%B0%EF%BC%89"><span class="toc-number">1.</span> <span class="toc-text">本地写作命令速查（2026-09 更新）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="toc-number">2.</span> <span class="toc-text">准备工作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85node-js"><span class="toc-number">2.1.</span> <span class="toc-text">安装node.js</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A1%AE%E8%AE%A4node-js%E7%9A%84%E7%89%88%E6%9C%AC"><span class="toc-number">2.2.</span> <span class="toc-text">确认node.js的版本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#nvmw%E5%B7%A5%E5%85%B7"><span class="toc-number">2.3.</span> <span class="toc-text">nvmw工具</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8hexo%E6%9E%84%E5%BB%BA%E5%8D%9A%E5%AE%A2"><span class="toc-number">3.</span> <span class="toc-text">使用hexo构建博客</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#hexo-%E7%9A%84%E5%AE%89%E8%A3%85%E6%96%B9%E5%BC%8F%EF%BC%88%E5%B7%B2%E5%8F%98%E6%9B%B4%EF%BC%89"><span class="toc-number">3.1.</span> <span class="toc-text">hexo 的安装方式（已变更）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E6%9C%AC%E5%9C%B0repo"><span class="toc-number">3.2.</span> <span class="toc-text">初始化本地repo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8hexo%E7%BB%84%E7%BB%87%E5%8D%9A%E5%AE%A2%E5%86%85%E5%AE%B9"><span class="toc-number">3.3.</span> <span class="toc-text">使用hexo组织博客内容</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%87%E6%8D%A2%E5%8D%9A%E5%AE%A2theme"><span class="toc-number">3.4.</span> <span class="toc-text">切换博客theme</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE%E8%BF%9C%E7%A8%8BRepo"><span class="toc-number">4.</span> <span class="toc-text">设置远程Repo</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8GitHub%E5%92%8C%E5%88%9B%E5%BB%BArepo"><span class="toc-number">4.1.</span> <span class="toc-text">在GitHub和创建repo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E9%80%81%E8%AE%BE%E7%BD%AE"><span class="toc-number">4.2.</span> <span class="toc-text">推送设置</span></a></li></ol></li></ol>
+    <main class="wrap">
+      
+
+<div class="post-grid">
+  <article class="panel" itemscope itemtype="http://schema.org/BlogPosting">
+    <header class="post-header">
+      <div class="hero-cmd">
+        <span class="prompt">euclid@blog</span>:~/posts$ cat 2023/10/15/hexo-blog-实现.md
       </div>
-    
-  </span>
-</div>
-
-    
-    <div class="content index py4 ">
+      <h1 class="post-title" itemprop="headline">hexo blog 实现</h1>
+      <div class="post-meta-bar">
+        <span class="post-meta-item">DATE <strong>2023-10-15</strong></span>
+        <span class="post-meta-item">WORDS <strong>1977</strong></span>
+        <span class="post-meta-item">EST <strong>~5 min</strong></span>
         
-        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
-  <header>
-    
-    <h1 class="posttitle p-name" itemprop="name headline">
-        hexo blog 实现
-    </h1>
-
-
-
-    <div class="meta">
-      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
-        <span class="p-name" itemprop="name">Euclid Jie</span>
-      </span>
-      
-    <div class="postdate">
-      
-        <time datetime="2023-10-15T14:08:30.000Z" class="dt-published" itemprop="datePublished">2023-10-15</time>
         
-      
-    </div>
+          <a class="mini-tag" href="/tags/node/">#node</a>
+        
+          <a class="mini-tag" href="/tags/hexo/">#hexo</a>
+        
+      </div>
+    </header>
 
+    
+    <details class="mobile-toc">
+      <summary>▌ OUTLINE // 展开目录</summary>
+      <nav class="toc-list" aria-label="文章目录">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E5%86%99%E4%BD%9C%E5%91%BD%E4%BB%A4%E9%80%9F%E6%9F%A5%EF%BC%882026-09-%E6%9B%B4%E6%96%B0%EF%BC%89"><span class="toc-text">本地写作命令速查（2026-09 更新）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="toc-text">准备工作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85node-js"><span class="toc-text">安装node.js</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A1%AE%E8%AE%A4node-js%E7%9A%84%E7%89%88%E6%9C%AC"><span class="toc-text">确认node.js的版本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#nvmw%E5%B7%A5%E5%85%B7"><span class="toc-text">nvmw工具</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8hexo%E6%9E%84%E5%BB%BA%E5%8D%9A%E5%AE%A2"><span class="toc-text">使用hexo构建博客</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#hexo-%E7%9A%84%E5%AE%89%E8%A3%85%E6%96%B9%E5%BC%8F%EF%BC%88%E5%B7%B2%E5%8F%98%E6%9B%B4%EF%BC%89"><span class="toc-text">hexo 的安装方式（已变更）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E6%9C%AC%E5%9C%B0repo"><span class="toc-text">初始化本地repo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8hexo%E7%BB%84%E7%BB%87%E5%8D%9A%E5%AE%A2%E5%86%85%E5%AE%B9"><span class="toc-text">使用hexo组织博客内容</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%87%E6%8D%A2%E5%8D%9A%E5%AE%A2theme"><span class="toc-text">切换博客theme</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE%E8%BF%9C%E7%A8%8BRepo"><span class="toc-text">设置远程Repo</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8GitHub%E5%92%8C%E5%88%9B%E5%BB%BArepo"><span class="toc-text">在GitHub和创建repo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E9%80%81%E8%AE%BE%E7%BD%AE"><span class="toc-text">推送设置</span></a></li></ol></li></ol>
+      </nav>
+    </details>
+    
 
-      
-
-      
-    <div class="article-tag">
-        <i class="fa-solid fa-tag"></i>
-        <a class="p-category" href="/tags/hexo/" rel="tag">hexo</a>, <a class="p-category" href="/tags/node/" rel="tag">node</a>
-    </div>
-
-
-    </div>
-  </header>
-  
-
-  <div class="content e-content" itemprop="articleBody">
-    <blockquote>
+    <div class="prose" itemprop="articleBody">
+      <blockquote>
 <p>主要参照于<a target="_blank" rel="noopener" href="http://blog.haoji.me/build-blog-website-by-hexo-github.html?from=xa">此文</a>，但是针对自己的需求做了一些改变</p>
 </blockquote>
 <blockquote>
@@ -384,143 +277,69 @@
 </li>
 </ul>
 
-  </div>
-</article>
-
-
-
-        
-          <div id="footer-post-container">
-  <div id="footer-post">
-
-    <div id="nav-footer" style="display: none">
-      <ul>
-        
-          <li><a href="/">Home</a></li>
-        
-          <li><a href="/about/">About</a></li>
-        
-          <li><a href="/archives/">Writing</a></li>
-        
-          <li><a target="_blank" rel="noopener" href="http://github.com/Euclid-Jie">Projects</a></li>
-        
-      </ul>
     </div>
 
+    <nav class="post-nav" aria-label="上下篇导航">
+      
+        <a class="post-nav-card prev" href="/2023/12/21/Tensor-s-Grad/">
+          <span class="post-nav-dir">← NEWER</span>
+          <span class="post-nav-title">Tensor&#39;s Grad</span>
+        </a>
+      
+      
+    </nav>
+  </article>
+
+  <aside class="post-aside">
     
+      <section class="panel aside-toc">
+        <div class="panel-head">
+          <h2>OUTLINE // 目录</h2>
+        </div>
+        <nav class="toc-list" aria-label="文章目录">
+          <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E5%86%99%E4%BD%9C%E5%91%BD%E4%BB%A4%E9%80%9F%E6%9F%A5%EF%BC%882026-09-%E6%9B%B4%E6%96%B0%EF%BC%89"><span class="toc-text">本地写作命令速查（2026-09 更新）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="toc-text">准备工作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85node-js"><span class="toc-text">安装node.js</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A1%AE%E8%AE%A4node-js%E7%9A%84%E7%89%88%E6%9C%AC"><span class="toc-text">确认node.js的版本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#nvmw%E5%B7%A5%E5%85%B7"><span class="toc-text">nvmw工具</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8hexo%E6%9E%84%E5%BB%BA%E5%8D%9A%E5%AE%A2"><span class="toc-text">使用hexo构建博客</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#hexo-%E7%9A%84%E5%AE%89%E8%A3%85%E6%96%B9%E5%BC%8F%EF%BC%88%E5%B7%B2%E5%8F%98%E6%9B%B4%EF%BC%89"><span class="toc-text">hexo 的安装方式（已变更）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E6%9C%AC%E5%9C%B0repo"><span class="toc-text">初始化本地repo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8hexo%E7%BB%84%E7%BB%87%E5%8D%9A%E5%AE%A2%E5%86%85%E5%AE%B9"><span class="toc-text">使用hexo组织博客内容</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%87%E6%8D%A2%E5%8D%9A%E5%AE%A2theme"><span class="toc-text">切换博客theme</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE%E8%BF%9C%E7%A8%8BRepo"><span class="toc-text">设置远程Repo</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8GitHub%E5%92%8C%E5%88%9B%E5%BB%BArepo"><span class="toc-text">在GitHub和创建repo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E9%80%81%E8%AE%BE%E7%BD%AE"><span class="toc-text">推送设置</span></a></li></ol></li></ol>
+        </nav>
+      </section>
     
-      <div id="toc-footer" style="display: none">
-        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E5%86%99%E4%BD%9C%E5%91%BD%E4%BB%A4%E9%80%9F%E6%9F%A5%EF%BC%882026-09-%E6%9B%B4%E6%96%B0%EF%BC%89"><span class="toc-number">1.</span> <span class="toc-text">本地写作命令速查（2026-09 更新）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="toc-number">2.</span> <span class="toc-text">准备工作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85node-js"><span class="toc-number">2.1.</span> <span class="toc-text">安装node.js</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A1%AE%E8%AE%A4node-js%E7%9A%84%E7%89%88%E6%9C%AC"><span class="toc-number">2.2.</span> <span class="toc-text">确认node.js的版本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#nvmw%E5%B7%A5%E5%85%B7"><span class="toc-number">2.3.</span> <span class="toc-text">nvmw工具</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8hexo%E6%9E%84%E5%BB%BA%E5%8D%9A%E5%AE%A2"><span class="toc-number">3.</span> <span class="toc-text">使用hexo构建博客</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#hexo-%E7%9A%84%E5%AE%89%E8%A3%85%E6%96%B9%E5%BC%8F%EF%BC%88%E5%B7%B2%E5%8F%98%E6%9B%B4%EF%BC%89"><span class="toc-number">3.1.</span> <span class="toc-text">hexo 的安装方式（已变更）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E6%9C%AC%E5%9C%B0repo"><span class="toc-number">3.2.</span> <span class="toc-text">初始化本地repo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8hexo%E7%BB%84%E7%BB%87%E5%8D%9A%E5%AE%A2%E5%86%85%E5%AE%B9"><span class="toc-number">3.3.</span> <span class="toc-text">使用hexo组织博客内容</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%87%E6%8D%A2%E5%8D%9A%E5%AE%A2theme"><span class="toc-number">3.4.</span> <span class="toc-text">切换博客theme</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE%E8%BF%9C%E7%A8%8BRepo"><span class="toc-number">4.</span> <span class="toc-text">设置远程Repo</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8GitHub%E5%92%8C%E5%88%9B%E5%BB%BArepo"><span class="toc-number">4.1.</span> <span class="toc-text">在GitHub和创建repo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E9%80%81%E8%AE%BE%E7%BD%AE"><span class="toc-number">4.2.</span> <span class="toc-text">推送设置</span></a></li></ol></li></ol>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="cyan">META // 信息</h2>
       </div>
-    
-
-    <div id="share-footer" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&text=hexo blog 实现"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&title=hexo blog 实现"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&is_video=false&description=hexo blog 实现"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=hexo blog 实现&body=Check out this article: https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&title=hexo blog 实现"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&title=hexo blog 实现"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&title=hexo blog 实现"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&title=hexo blog 实现"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&name=hexo blog 实现&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://euclid-jie.github.io/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/&t=hexo blog 实现"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
-</ul>
-
-    </div>
-
-    <div id="actions-footer">
-        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> Menu</a>
-        
-          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> TOC</a>
-        
-        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> Share</a>
-        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> Top</a>
-    </div>
-
-  </div>
+      <div class="aside-kv">
+        <div class="aside-kv-row"><span>作者</span><b>Euclid Jie</b></div>
+        <div class="aside-kv-row"><span>发布</span><b>2023-10-15</b></div>
+        <div class="aside-kv-row"><span>字数</span><b>1977</b></div>
+        <div class="aside-kv-row"><span>阅读</span><b>~5 min</b></div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <a class="btn" href="/">← 首页</a>
+        <a class="btn" href="/archives/">归档</a>
+      </div>
+    </section>
+  </aside>
 </div>
 
-        
-        <footer id="footer">
-  <div class="footer-left">
-    Copyright &copy;
+    </main>
     
+<footer class="tui-footer">
+  <span class="ok">● ONLINE</span>
+  <span class="sep">|</span>
+  <span class="path">~/2023/10/15/hexo-blog-实现/</span>
+  
+    <span class="sep">|</span>
+    <span>READ <span class="prog" id="read-progress">0%</span></span>
+  
+  <span class="right">
+    <span class="hide-sm">© 2023–2026 Euclid Jie</span>
     
-    2023-2026
-    Euclid Jie
-  </div>
-  <div class="footer-right">
-    <nav>
-      <ul>
-        <!--
-       --><li><a href="/">Home</a></li><!--
-     --><!--
-       --><li><a href="/about/">About</a></li><!--
-     --><!--
-       --><li><a href="/archives/">Writing</a></li><!--
-     --><!--
-       --><li><a target="_blank" rel="noopener" href="http://github.com/Euclid-Jie">Projects</a></li><!--
-     -->
-      </ul>
-    </nav>
-  </div>
+      <a href="mailto:ouweijie123@outlook.com" class="hide-sm">Email</a>
+    
+    <button type="button" class="tui-top-btn" id="tui-top-btn">↑ TOP</button>
+  </span>
 </footer>
 
-    </div>
-    <!-- styles -->
-
-
-
-  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
-
-
-    <!-- jquery -->
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
-
-
-
-
-<!-- clipboard -->
-
-  
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
-  
-  <script type="text/javascript">
-  $(function() {
-    // copy-btn HTML
-    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"Copy to clipboard!\">";
-    btn += '<i class="fa-regular fa-clone"></i>';
-    btn += '</span>';
-    // mount it!
-    $(".highlight table").before(btn);
-    var clip = new ClipboardJS('.btn-copy', {
-      text: function(trigger) {
-        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
-      }
-    });
-    clip.on('success', function(e) {
-      e.trigger.setAttribute('aria-label', "Copied!");
-      e.clearSelection();
-    })
-  })
-  </script>
-
-
-<script src="/js/main.js"></script>
-
-<!-- search -->
-
-<!-- Baidu Analytics -->
-
-<!-- Cloudflare Analytics -->
-
-<!-- Disqus Comments -->
-
-<!-- utterances Comments -->
-
+  </div>
+  <script src="/js/paper-tui.js"></script>
 </body>
 </html>

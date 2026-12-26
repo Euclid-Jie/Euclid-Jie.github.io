@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6feb">
+  
+  <title>Pi 子代理：工具边界、编排语义与成本控制 · Euclid Jie&#39;s Blog</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231f6feb'/%3E%3Ctext x='50' y='67' font-family='monospace' font-size='44' font-weight='700' fill='%23fff' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/paper-tui.css">
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">EUCLID</span>
+    <span class="brand-text">blog:// euclid-jie</span>
+    
+      <span class="brand-sub">notes · tools · engineering</span>
+    
+  </a>
+  <nav class="top-nav" aria-label="主导航">
+    
+      <a class="btn" href="/">首页</a>
+    
+      <a class="btn" href="/archives/">归档</a>
+    
+      <a class="btn" href="/tags/">标签</a>
+    
+      <a class="btn" href="/about/">关于</a>
+    
+    
+      <a class="btn" href="https://github.com/Euclid-Jie" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    
+  </nav>
+</header>
+
+    <main class="wrap">
+      
+
+<div class="post-grid">
+  <article class="panel" itemscope itemtype="http://schema.org/BlogPosting">
+    <header class="post-header">
+      <div class="hero-cmd">
+        <span class="prompt">euclid@blog</span>:~/posts$ cat 2026/11/18/pi-subagent-boundaries-and-cost.md
+      </div>
+      <h1 class="post-title" itemprop="headline">Pi 子代理：工具边界、编排语义与成本控制</h1>
+      <div class="post-meta-bar">
+        <span class="post-meta-item">DATE <strong>2026-11-18</strong></span>
+        <span class="post-meta-item">WORDS <strong>2751</strong></span>
+        <span class="post-meta-item">EST <strong>~7 min</strong></span>
+        
+          <a class="pill cyan" href="/categories/tools/">tools</a>
+        
+        
+          <a class="mini-tag" href="/tags/pi/">#pi</a>
+        
+          <a class="mini-tag" href="/tags/agent/">#agent</a>
+        
+          <a class="mini-tag" href="/tags/%E6%88%90%E6%9C%AC%E6%8E%A7%E5%88%B6/">#成本控制</a>
+        
+          <a class="mini-tag" href="/tags/subagent/">#subagent</a>
+        
+      </div>
+    </header>
+
+    
+    <details class="mobile-toc">
+      <summary>▌ OUTLINE // 展开目录</summary>
+      <nav class="toc-list" aria-label="文章目录">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A7%82%E7%82%B9"><span class="toc-text">核心观点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E5%AD%90%E4%BB%A3%E7%90%86%E7%94%B1%E4%BB%80%E4%B9%88%E6%9E%84%E6%88%90"><span class="toc-text">一个子代理由什么构成</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#tools-%E7%9A%84%E4%B8%89%E7%A7%8D%E5%86%99%E6%B3%95"><span class="toc-text">tools 的三种写法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#CodeGraph-%E5%B7%A5%E5%85%B7%E6%98%AF%E8%87%AA%E5%8A%A8%E6%B3%A8%E5%85%A5%E7%9A%84"><span class="toc-text">CodeGraph 工具是自动注入的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E4%B8%8E%E6%80%9D%E8%80%83%E7%BA%A7%E5%88%AB"><span class="toc-text">模型与思考级别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%BD%E5%8A%9B%E8%BE%B9%E7%95%8C%E6%9C%89%E4%B8%A4%E5%B1%82%EF%BC%8C%E6%8F%90%E7%A4%BA%E8%AF%8D%E4%B8%8D%E6%98%AF%E8%BE%B9%E7%95%8C"><span class="toc-text">能力边界有两层，提示词不是边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%99%E7%B1%BB%E7%AD%96%E7%95%A5%E5%BF%85%E9%A1%BB%E7%94%A8%E3%80%8C%E4%BC%9A%E5%A4%B1%E8%B4%A5%E7%9A%84%E6%B5%8B%E8%AF%95%E3%80%8D%E9%AA%8C%E8%AF%81"><span class="toc-text">这类策略必须用「会失败的测试」验证</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8A%E4%B8%8B%E6%96%87%E8%B4%A6%E5%8D%95%EF%BC%9A%E7%B3%BB%E7%BB%9F%E6%8F%90%E7%A4%BA%E9%87%8C-72-%E6%98%AF-AGENTS-md"><span class="toc-text">上下文账单：系统提示里 72% 是 AGENTS.md</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E6%8E%92%E8%AF%AD%E4%B9%89"><span class="toc-text">编排语义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%88%90%E6%9C%AC%E6%A0%B8%E7%AE%97%EF%BC%9A%E5%85%88%E7%BB%99%E6%A8%A1%E5%9E%8B%E8%A1%A5%E4%BB%B7%EF%BC%8C%E5%86%8D%E6%8C%89-agent-%E6%B1%87%E6%80%BB"><span class="toc-text">成本核算：先给模型补价，再按 agent 汇总</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E7%9A%84%E5%AE%9E%E6%B5%8B%E6%95%B0%E6%8D%AE"><span class="toc-text">模型选择的实测数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E4%BD%93%E6%A3%80%E4%B8%8E%E8%84%9A%E6%9C%AC"><span class="toc-text">配置体检与脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%81%9A-A-B-%E7%9A%84%E6%AD%A3%E7%A1%AE%E5%A7%BF%E5%8A%BF"><span class="toc-text">做 A&#x2F;B 的正确姿势</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%A0%E7%82%B9%E8%BE%B9%E7%95%8C%E4%B8%8E%E6%B3%A8%E6%84%8F"><span class="toc-text">几点边界与注意</span></a></li></ol>
+      </nav>
+    </details>
+    
+
+    <div class="prose" itemprop="articleBody">
+      <h2 id="核心观点"><a href="#核心观点" class="headerlink" title="核心观点"></a>核心观点</h2><p><code>subagent</code> 不是「换个角色继续同一个会话」，而是<strong>另起一个 <code>pi</code> 进程</strong>：独立上下文、独立工具集、独立模型与思考级别。它的行为由三件事决定——agent 文件里的 <strong>5 个字段</strong>（尤其 <code>tools</code>、<code>model</code>）、<strong>tool-routing 的 per-agent 硬策略</strong>、以及父代理选择的<strong>编排模式</strong>（single &#x2F; parallel &#x2F; chain）。</p>
+<p>成本由 <code>turn 数 × 模型单价</code> 决定，单价只是一半：实测同一个规划任务，两个模型单价差 2 倍，但 turn 数差 3.3 倍时，总价差 5.8 倍。</p>
+<p>本文基于 <strong>pi 1.5.2 &#x2F; Node 24 &#x2F; Windows</strong> 实测整理。</p>
+<h2 id="一个子代理由什么构成"><a href="#一个子代理由什么构成" class="headerlink" title="一个子代理由什么构成"></a>一个子代理由什么构成</h2><p><code>~/.pi/agent/agents/&lt;name&gt;.md</code> 的 frontmatter 会被拼成一条命令行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pi --mode json -p --tools &lt;白名单&gt; --model &lt;provider/id:thinking&gt;</span><br><span class="line">   --append-system-prompt &lt;临时文件&gt; --session &lt;子会话&gt; &quot;Task: ...&quot;</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>frontmatter</th>
+<th>传给子进程</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code> &#x2F; <code>description</code></td>
+<td>不进命令</td>
+<td>只供父会话发现与选择；<code>description</code> 是主代理选人的唯一依据</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td><code>--tools a,b,c</code></td>
+<td><strong>替换</strong>默认工具集，见下节</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td><code>--model provider/id:thinking</code></td>
+<td>支持 <code>:off</code>…<code>:max</code> 后缀</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>--append-system-prompt &lt;tmp&gt;</code></td>
+<td><strong>追加</strong>，不是替换系统提示</td>
+</tr>
+<tr>
+<td>——</td>
+<td><code>--thinking</code></td>
+<td>只有 agent 没写 <code>model</code> 时才继承父级</td>
+</tr>
+</tbody></table>
+<p>其余边界都是写死的：并发上限 4、一次 parallel 最多 8 个任务、每任务输出截断 50 KB（仅 parallel）、无事件 600 秒判卡死、临时会话不落盘。</p>
+<h2 id="tools-的三种写法"><a href="#tools-的三种写法" class="headerlink" title="tools 的三种写法"></a><code>tools</code> 的三种写法</h2><p><code>--tools</code> 的语义是「<strong>替换</strong>默认选择」，不是「追加」：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tools: read, grep, find, ls</code></td>
+<td>子代理<strong>只有</strong>这 4 个；<code>bash</code>&#x2F;<code>edit</code>&#x2F;<code>write</code> 不存在</td>
+</tr>
+<tr>
+<td><code>tools: +web_search, -bash</code></td>
+<td>纯 <code>+/-</code> 列表 &#x3D; 在默认集（read&#x2F;bash&#x2F;edit&#x2F;write）上增删</td>
+</tr>
+<tr>
+<td><strong>不写 <code>tools</code></strong></td>
+<td>不传 <code>--tools</code> → 继承 <code>read, bash, edit, write</code> <strong>+ 所有默认激活的扩展工具</strong>，含 <code>subagent</code> 自身、<code>web_*</code>、<code>codegraph_*</code>、<code>mcp__*</code></td>
+</tr>
+</tbody></table>
+<p>最后一行是陷阱：不写 <code>tools</code> 的 agent 能<strong>递归派生子代理</strong>，也能直接连 MCP。新建 agent 时必须显式写 <code>tools</code>。</p>
+<p><code>*</code> 通配由 pi 支持（<code>--tools &#39;mcp__idp__*&#39;</code>），但 <code>+/-</code> 形式只接受精确名字。</p>
+<h2 id="CodeGraph-工具是自动注入的"><a href="#CodeGraph-工具是自动注入的" class="headerlink" title="CodeGraph 工具是自动注入的"></a>CodeGraph 工具是自动注入的</h2><p><code>extensions/subagent/index.ts</code> 在派工前会向上查找 <code>.codegraph/codegraph.db</code>；找到就<strong>无条件追加</strong>这 4 个工具：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codegraph_explore, codegraph_search, codegraph_node, codegraph_impact</span><br></pre></td></tr></table></figure>
+
+<p>条件只有两个：<code>tools</code> 非空，且不是纯 <code>+/-</code> 写法。后果：</p>
+<ul>
+<li>agent 文件里<strong>不必</strong>手写 codegraph 工具，写了是冗余（索引仓库里反正会补上）；</li>
+<li>反过来也<strong>没法</strong>用 frontmatter 让某个 agent「不碰 codegraph」——只要目标仓库有索引，它就有这 4 个；</li>
+<li>无索引仓库里不会注入，所以「没有 codegraph 工具」反而是正常状态，正文不要写死依赖。</li>
+</ul>
+<p><code>callers</code>&#x2F;<code>callees</code>&#x2F;<code>files</code>&#x2F;<code>status</code> 从注入集移除的原因也很直接：<code>explore</code> 自带调用方 trail，<code>files</code> 与 <code>ls</code>&#x2F;<code>find</code> 重复，<code>status</code> 只用于排障。要恢复某个工具，改 <code>index.ts</code> 的 <code>CODEGRAPH_TOOLS</code> 一处即可。</p>
+<h2 id="模型与思考级别"><a href="#模型与思考级别" class="headerlink" title="模型与思考级别"></a>模型与思考级别</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">inheritsDispatchConfig = !agent.model</span><br><span class="line">model = agent.model ?? 父模型</span><br><span class="line">--thinking 只在 inheritsDispatchConfig 为真时传</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>子进程模型</th>
+<th>思考级别</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不写 <code>model</code></td>
+<td>父模型</td>
+<td>继承父级</td>
+</tr>
+<tr>
+<td><code>model: X:high</code></td>
+<td>X</td>
+<td>high</td>
+</tr>
+<tr>
+<td><code>model: X</code>（无后缀）</td>
+<td>X</td>
+<td><strong>不继承父级</strong>，回落到 <code>settings.json</code> 的 <code>defaultThinkingLevel</code></td>
+</tr>
+</tbody></table>
+<p>第三行是最容易踩的：<code>defaultThinkingLevel: max</code> 时，任何「写了模型但没写后缀」的 agent 都在跑 max。规划与验收类 agent 建议显式写 <code>:high</code>，不要依赖默认值。</p>
+<h2 id="能力边界有两层，提示词不是边界"><a href="#能力边界有两层，提示词不是边界" class="headerlink" title="能力边界有两层，提示词不是边界"></a>能力边界有两层，提示词不是边界</h2><table>
+<thead>
+<tr>
+<th>层</th>
+<th>机制</th>
+<th>性质</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>白名单</td>
+<td>frontmatter <code>tools</code></td>
+<td><strong>硬边界</strong>：不在列表里，工具根本不会声明给模型</td>
+</tr>
+<tr>
+<td>调用策略</td>
+<td><code>extensions/tool-routing</code> + <code>tool-routing.json</code></td>
+<td><strong>行为边界</strong>：工具存在，但 <code>tool_call</code> 时按策略 <code>block</code></td>
+</tr>
+</tbody></table>
+<p><code>tool-routing.json</code> 的 <code>agents.&lt;name&gt;</code> 是按子代理名生效的策略（靠子进程里的 <code>PI_SUBAGENT_AGENT</code> 区分）：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">&quot;agents&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;verify&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;filesystemReadOnly&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span> <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;dev&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;blockedCommands&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;git commit&quot;</span><span class="punctuation">,</span> <span class="string">&quot;git reset&quot;</span><span class="punctuation">,</span> <span class="string">&quot;pip install&quot;</span><span class="punctuation">,</span> <span class="string">&quot;rm -rf&quot;</span><span class="punctuation">]</span> <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>filesystemReadOnly</code> 拦重定向写文件、<code>tee/dd/cp/mv/rm/touch/sed -i</code>，以及 <code>git commit/checkout/reset/stash/...</code>；</li>
+<li><code>blockedCommands</code> 里 <code>&quot;git commit&quot;</code> 按 <strong>git 子命令</strong>匹配（<code>git -C dir commit</code> 也认），其余按「命令头 + 后续词」匹配；</li>
+<li><code>allowCommands</code> 可按 agent 放行个别命令头。</li>
+</ul>
+<h3 id="这类策略必须用「会失败的测试」验证"><a href="#这类策略必须用「会失败的测试」验证" class="headerlink" title="这类策略必须用「会失败的测试」验证"></a>这类策略必须用「会失败的测试」验证</h3><p>第一版策略写完后探针显示<strong>完全没生效</strong>：<code>verify</code> 真的写出了文件、<code>dev</code> 真的建了 commit。根因是策略块插在「bash 别名检查」之后，而那个分支对所有 bash 调用都以 <code>return undefined</code> 结束，提前返回了。去掉那行后才生效。</p>
+<p>教训：策略层不能只读代码判断「应该会拦」，要拿一个<strong>会真的写文件&#x2F;真的提交</strong>的命令去跑，看到拒绝理由才算。</p>
+<p>另一个必须知道的语义：<strong>策略拦截不会让子代理失败</strong>。工具被 block 后子代理照常退出 0，<code>isFailedResult</code> 为假，chain 不会中止。所以在链式流程里，「实现方被拦」只能靠父代理读回执来判断，不能指望链路自己停。</p>
+<h2 id="上下文账单：系统提示里-72-是-AGENTS-md"><a href="#上下文账单：系统提示里-72-是-AGENTS-md" class="headerlink" title="上下文账单：系统提示里 72% 是 AGENTS.md"></a>上下文账单：系统提示里 72% 是 AGENTS.md</h2><p>抓一个真实子会话（<code>architect</code> 在某大型仓库里）的系统提示拆开量：</p>
+<table>
+<thead>
+<tr>
+<th>成分</th>
+<th align="right">字符</th>
+<th align="right">占比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>project_context</code>（AGENTS.md 链）</td>
+<td align="right">28,548</td>
+<td align="right"><strong>72%</strong></td>
+</tr>
+<tr>
+<td>└ 项目自己的 <code>AGENTS.md</code></td>
+<td align="right">25,025</td>
+<td align="right">63%</td>
+</tr>
+<tr>
+<td>└ 工作区级 <code>&lt;workspace&gt;/AGENTS.md</code></td>
+<td align="right">2,077</td>
+<td align="right">5%</td>
+</tr>
+<tr>
+<td>└ 全局 <code>~/.pi/agent/AGENTS.md</code></td>
+<td align="right">1,112</td>
+<td align="right">3%</td>
+</tr>
+<tr>
+<td>工具 schema</td>
+<td align="right">7,020</td>
+<td align="right">18%</td>
+</tr>
+<tr>
+<td>Pi 内置 rules + docs</td>
+<td align="right">2,251</td>
+<td align="right">6%</td>
+</tr>
+<tr>
+<td><strong>agent 自己的正文</strong></td>
+<td align="right">1,191</td>
+<td align="right"><strong>3%</strong></td>
+</tr>
+<tr>
+<td>skills</td>
+<td align="right">660</td>
+<td align="right">2%</td>
+</tr>
+<tr>
+<td>合计</td>
+<td align="right"><strong>39,830 ≈ 12.4k tokens</strong></td>
+<td align="right">100%</td>
+</tr>
+</tbody></table>
+<p>结论：<strong>调工具集只能影响这 12.4k 里的 18%</strong>；agent 的「人设」只值 3%。想显著降上下文，收益在精简仓库自己的 <code>AGENTS.md</code>，而不是在 agent 配置里。子进程目前没有 <code>-nc</code>&#x2F;<code>-ns</code>，<code>AGENTS.md</code> 与 skills 一律继承。</p>
+<h2 id="编排语义"><a href="#编排语义" class="headerlink" title="编排语义"></a>编排语义</h2><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>一步失败时</th>
+<th>工具层 <code>isError</code></th>
+<th>返回文本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>single</td>
+<td>直接返回失败</td>
+<td>true</td>
+<td><code>Agent failed: &lt;原因&gt;</code></td>
+</tr>
+<tr>
+<td>chain</td>
+<td><strong>整条中止</strong>，后续步骤不跑</td>
+<td>true</td>
+<td><code>Chain stopped at step N (&lt;agent&gt;): &lt;原因&gt;</code></td>
+</tr>
+<tr>
+<td>parallel</td>
+<td>其他任务照跑</td>
+<td><strong>false</strong></td>
+<td><code>Parallel: n/m succeeded</code> + 分段</td>
+</tr>
+</tbody></table>
+<p>失败判定是三条任一：<code>exitCode !== 0</code>、<code>stopReason === &quot;error&quot;</code>、<code>stopReason === &quot;aborted&quot;</code>（<code>exitCode === -1</code> 表示还在跑，不算失败）。</p>
+<p><code>&#123;previous&#125;</code> 的精确语义：取上一步<strong>最后一条带 text 的 assistant 消息</strong>的纯文本，全局替换 <code>&#123;previous&#125;</code>。它<strong>不含</strong>工具调用与工具输出，也<strong>不截断</strong>。所以回执格式就是上下游之间的 API 契约——<code>## 状态 / ## 改动 / ## 验收标准自检</code> 这套模板的价值就在这里。</p>
+<p>其他实测细节：</p>
+<ul>
+<li><code>parallel</code> 的部分失败<strong>不会</strong>让工具调用变成 error，父代理必须读文本；</li>
+<li>50 KB 截断只在 parallel，且只截断发给父模型的那份（完整内容留在 tool details）；</li>
+<li>chain 里 agent 名写错不会跳过，直接在第 1 步中止。</li>
+</ul>
+<h2 id="成本核算：先给模型补价，再按-agent-汇总"><a href="#成本核算：先给模型补价，再按-agent-汇总" class="headerlink" title="成本核算：先给模型补价，再按 agent 汇总"></a>成本核算：先给模型补价，再按 agent 汇总</h2><p>pi 的 <code>cost</code> 来自模型目录里的 <code>cost: &#123;input, output, cacheRead, cacheWrite&#125;</code>（USD &#x2F; 百万 token）。自定义 provider 的模型如果没有这段，用量永远记 $0。</p>
+<p>价格来源可以从本地价格表（如 <code>~/.cc-switch/model-pricing.json</code>）用脚本同步进 <code>~/.pi/agent/models.json</code>，写前做好备份。</p>
+<p>按 agent 汇总是从<strong>父会话 jsonl</strong> 的 <code>subagent</code> 工具 <code>toolResult.details.results[]</code> 里读的（每条结果带 <code>agent</code>&#x2F;<code>model</code>&#x2F;<code>exitCode</code>&#x2F;<code>usage</code>），不是从子会话猜：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">agent        runs  turns  t/run   $/run    模型</span><br><span class="line">verify       30    1040   34.7    $1.07    gpt-6.1-sol:high</span><br><span class="line">architect    16    260    16.3    $0.58    sol + terra</span><br><span class="line">dev          30    2062   68.7    $0.076   deepseek-flash</span><br></pre></td></tr></table></figure>
+
+<p>读法：</p>
+<ul>
+<li><strong><code>t/run</code> 比 <code>$/run</code> 更需要盯</strong>。同一批任务里 <code>verify</code> 平均 35 turn&#x2F;次，钱主要花在「每轮重发上下文」上，不是单价；</li>
+<li>缓存命中率 90%+ 时，<code>cacheRead</code> 单价只有 input 的 1&#x2F;20，所以重复上下文不算最贵；</li>
+<li><code>dev</code> 用 deepseek 时 turn 数是 <code>verify</code> 的两倍，但便宜 14 倍——<strong>高频、任务边界清晰的实现角色适合便宜模型</strong>。</li>
+</ul>
+<h2 id="模型选择的实测数据"><a href="#模型选择的实测数据" class="headerlink" title="模型选择的实测数据"></a>模型选择的实测数据</h2><p>同一任务、同一 agent 正文、同一 cwd，只换 <code>model</code> 做 A&#x2F;B（临时复制 agent 文件，跑完删除）：</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th align="right">sol (<code>gpt-6.1-sol:high</code>)</th>
+<th align="right">terra (<code>gpt-6.1-terra:high</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>方案设计（加 <code>--dry-run</code>）</td>
+<td align="right">$0.229 &#x2F; 14 turns</td>
+<td align="right">$0.116 &#x2F; 6 turns</td>
+</tr>
+<tr>
+<td>事务边界定位</td>
+<td align="right">~$0.71 &#x2F; ~20 turns</td>
+<td align="right">~$0.12 &#x2F; ~7 turns</td>
+</tr>
+<tr>
+<td>零净值口径设计</td>
+<td align="right">（同上合计 $1.42）</td>
+<td align="right">（同上合计 $0.243）</td>
+</tr>
+</tbody></table>
+<p>结论：<strong>两者事实准确度相当</strong>（行号、调用链、下游消费者都核对过仓库），差距在「防御性深度」——sol 会列出下游消费者、指出被 <code>except ...: pass</code> 吞掉的异常、在 AC 里要求「修复前的代码上跑同一测试必须失败」；terra 更短、更保守，有时只写「需核实」。</p>
+<p>可复用的判断：<strong>定位与实现型任务用半价模型，口径&#x2F;破坏性写库类任务要么用强模型，要么由主代理补一轮「下游消费者 + 存量数据」核查</strong>。把这两条写进规划 agent 的正文后，半价模型的表现已接近对齐。</p>
+<p>单价的横向对比（缓存读 &#x2F; 输出 &#x2F; 长上下文计费口径）与按任务分配的结论另见 <a href="/2026/12/25/pi-model-pricing-and-selection/">Pi 模型选型：价格分层与按任务分配</a>。</p>
+<h2 id="配置体检与脚本"><a href="#配置体检与脚本" class="headerlink" title="配置体检与脚本"></a>配置体检与脚本</h2><p>一套可复用的自检脚本能省掉绝大多数配置踩坑：</p>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>~/.pi/agent/bin/check-agents.mjs</code></td>
+<td>体检：没写 <code>tools</code>、<code>tools</code> 含 <code>subagent</code>、只读角色缺硬策略、模型无 <code>:thinking</code> 后缀、模型缺价、策略孤儿、正文重复度</td>
+</tr>
+<tr>
+<td><code>~/.pi/agent/bin/sync-pricing.mjs</code></td>
+<td>从本地价格表同步 <code>cost</code> 到 <code>models.json</code>（幂等，写前备份）</td>
+</tr>
+<tr>
+<td><code>~/.pi/agent/bin/agent-usage.mjs</code></td>
+<td>按 agent 汇总 runs &#x2F; turns &#x2F; tokens &#x2F; 缓存命中率 &#x2F; 报告成本 &#x2F; 重算成本</td>
+</tr>
+</tbody></table>
+<p><code>check-agents.mjs</code> 的退出码可直接当门禁用：有 ERROR 返回 1。改完 agent 配置的标准动作：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">node ~/.pi/agent/bin/check-agents.mjs          <span class="comment"># 必须 0 error</span></span><br><span class="line">node ~/.pi/agent/bin/sync-pricing.mjs          <span class="comment"># 新增模型后</span></span><br><span class="line">node ~/.pi/agent/bin/agent-usage.mjs --days 7  <span class="comment"># 观察 t/run 与 $/run</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="做-A-B-的正确姿势"><a href="#做-A-B-的正确姿势" class="headerlink" title="做 A&#x2F;B 的正确姿势"></a>做 A&#x2F;B 的正确姿势</h2><ol>
+<li>复制目标 agent 文件为 <code>ab-a.md</code> &#x2F; <code>ab-b.md</code>，<strong>只改 <code>name</code> 和 <code>model</code></strong>；</li>
+<li>同一任务文本、同一 <code>cwd</code>，用 <code>tasks</code> 并行派发（互不写文件时才并行）；</li>
+<li>判定三件事：<strong>成本</strong>（<code>agent-usage</code>）、<strong>轮数</strong>、<strong>可核实事实</strong>（随机抽 3–5 条行号&#x2F;函数名回仓库核对）；</li>
+<li>跑完删掉临时 agent 文件，再跑一次体检。</li>
+</ol>
+<p>只比价格不比事实，很容易得出「便宜模型一样好」的错误结论；只比文字长度，则会奖励啰嗦。</p>
+<h2 id="几点边界与注意"><a href="#几点边界与注意" class="headerlink" title="几点边界与注意"></a>几点边界与注意</h2><ul>
+<li>同一仓库并发 CodeGraph 调用若用锁文件串行化，需留意超时与 <code>database is not open</code> 边界；</li>
+<li>子代理仍会继承完整 <code>AGENTS.md</code> 与 skills，想压低单次系统提示体积，应优先整理仓库级 <code>AGENTS.md</code>；</li>
+<li>本地价格表同步的成本数字适合做<strong>横向对比与趋势监控</strong>，最终账单仍以各服务商实际计费口径为准。</li>
+</ul>
+
+    </div>
+
+    <nav class="post-nav" aria-label="上下篇导航">
+      
+        <a class="post-nav-card prev" href="/2026/12/09/github-actions-and-gh-cli-handbook/">
+          <span class="post-nav-dir">← NEWER</span>
+          <span class="post-nav-title">GitHub Actions 与 gh CLI 实战手册</span>
+        </a>
+      
+      
+        <a class="post-nav-card next" href="/2026/10/09/python-wind-excel-com/">
+          <span class="post-nav-dir">OLDER →</span>
+          <span class="post-nav-title">Python 调用 Wind Excel 插件（COM）</span>
+        </a>
+      
+    </nav>
+  </article>
+
+  <aside class="post-aside">
+    
+      <section class="panel aside-toc">
+        <div class="panel-head">
+          <h2>OUTLINE // 目录</h2>
+        </div>
+        <nav class="toc-list" aria-label="文章目录">
+          <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A7%82%E7%82%B9"><span class="toc-text">核心观点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E5%AD%90%E4%BB%A3%E7%90%86%E7%94%B1%E4%BB%80%E4%B9%88%E6%9E%84%E6%88%90"><span class="toc-text">一个子代理由什么构成</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#tools-%E7%9A%84%E4%B8%89%E7%A7%8D%E5%86%99%E6%B3%95"><span class="toc-text">tools 的三种写法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#CodeGraph-%E5%B7%A5%E5%85%B7%E6%98%AF%E8%87%AA%E5%8A%A8%E6%B3%A8%E5%85%A5%E7%9A%84"><span class="toc-text">CodeGraph 工具是自动注入的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E4%B8%8E%E6%80%9D%E8%80%83%E7%BA%A7%E5%88%AB"><span class="toc-text">模型与思考级别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%BD%E5%8A%9B%E8%BE%B9%E7%95%8C%E6%9C%89%E4%B8%A4%E5%B1%82%EF%BC%8C%E6%8F%90%E7%A4%BA%E8%AF%8D%E4%B8%8D%E6%98%AF%E8%BE%B9%E7%95%8C"><span class="toc-text">能力边界有两层，提示词不是边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%99%E7%B1%BB%E7%AD%96%E7%95%A5%E5%BF%85%E9%A1%BB%E7%94%A8%E3%80%8C%E4%BC%9A%E5%A4%B1%E8%B4%A5%E7%9A%84%E6%B5%8B%E8%AF%95%E3%80%8D%E9%AA%8C%E8%AF%81"><span class="toc-text">这类策略必须用「会失败的测试」验证</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8A%E4%B8%8B%E6%96%87%E8%B4%A6%E5%8D%95%EF%BC%9A%E7%B3%BB%E7%BB%9F%E6%8F%90%E7%A4%BA%E9%87%8C-72-%E6%98%AF-AGENTS-md"><span class="toc-text">上下文账单：系统提示里 72% 是 AGENTS.md</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E6%8E%92%E8%AF%AD%E4%B9%89"><span class="toc-text">编排语义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%88%90%E6%9C%AC%E6%A0%B8%E7%AE%97%EF%BC%9A%E5%85%88%E7%BB%99%E6%A8%A1%E5%9E%8B%E8%A1%A5%E4%BB%B7%EF%BC%8C%E5%86%8D%E6%8C%89-agent-%E6%B1%87%E6%80%BB"><span class="toc-text">成本核算：先给模型补价，再按 agent 汇总</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E7%9A%84%E5%AE%9E%E6%B5%8B%E6%95%B0%E6%8D%AE"><span class="toc-text">模型选择的实测数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E4%BD%93%E6%A3%80%E4%B8%8E%E8%84%9A%E6%9C%AC"><span class="toc-text">配置体检与脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%81%9A-A-B-%E7%9A%84%E6%AD%A3%E7%A1%AE%E5%A7%BF%E5%8A%BF"><span class="toc-text">做 A&#x2F;B 的正确姿势</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%A0%E7%82%B9%E8%BE%B9%E7%95%8C%E4%B8%8E%E6%B3%A8%E6%84%8F"><span class="toc-text">几点边界与注意</span></a></li></ol>
+        </nav>
+      </section>
+    
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="cyan">META // 信息</h2>
+      </div>
+      <div class="aside-kv">
+        <div class="aside-kv-row"><span>作者</span><b>Euclid Jie</b></div>
+        <div class="aside-kv-row"><span>发布</span><b>2026-11-18</b></div>
+        <div class="aside-kv-row"><span>字数</span><b>2751</b></div>
+        <div class="aside-kv-row"><span>阅读</span><b>~7 min</b></div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <a class="btn" href="/">← 首页</a>
+        <a class="btn" href="/archives/">归档</a>
+      </div>
+    </section>
+  </aside>
+</div>
+
+    </main>
+    
+<footer class="tui-footer">
+  <span class="ok">● ONLINE</span>
+  <span class="sep">|</span>
+  <span class="path">~/2026/11/18/pi-subagent-boundaries-and-cost/</span>
+  
+    <span class="sep">|</span>
+    <span>READ <span class="prog" id="read-progress">0%</span></span>
+  
+  <span class="right">
+    <span class="hide-sm">© 2023–2026 Euclid Jie</span>
+    
+      <a href="mailto:ouweijie123@outlook.com" class="hide-sm">Email</a>
+    
+    <button type="button" class="tui-top-btn" id="tui-top-btn">↑ TOP</button>
+  </span>
+</footer>
+
+  </div>
+  <script src="/js/paper-tui.js"></script>
+</body>
+</html>

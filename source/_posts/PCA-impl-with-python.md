@@ -2,10 +2,10 @@
 title: PCA impl with python
 tags:
   - python
-  - 
 categories:
   - Statistics
 date: 2023-12-22 22:33:06
+mathjax: true
 ---
 
 对于送入网络的`feature`，希望通过`pca`降维的方法，尽可能保留信息的情况下，减少模型参数，以缩短训练和推理时间，甚至有可能减少数据中的噪声？

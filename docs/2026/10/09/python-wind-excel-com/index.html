@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6feb">
+  
+  <title>Python 调用 Wind Excel 插件（COM） · Euclid Jie&#39;s Blog</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231f6feb'/%3E%3Ctext x='50' y='67' font-family='monospace' font-size='44' font-weight='700' fill='%23fff' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/paper-tui.css">
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">EUCLID</span>
+    <span class="brand-text">blog:// euclid-jie</span>
+    
+      <span class="brand-sub">notes · tools · engineering</span>
+    
+  </a>
+  <nav class="top-nav" aria-label="主导航">
+    
+      <a class="btn" href="/">首页</a>
+    
+      <a class="btn" href="/archives/">归档</a>
+    
+      <a class="btn" href="/tags/">标签</a>
+    
+      <a class="btn" href="/about/">关于</a>
+    
+    
+      <a class="btn" href="https://github.com/Euclid-Jie" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    
+  </nav>
+</header>
+
+    <main class="wrap">
+      
+
+<div class="post-grid">
+  <article class="panel" itemscope itemtype="http://schema.org/BlogPosting">
+    <header class="post-header">
+      <div class="hero-cmd">
+        <span class="prompt">euclid@blog</span>:~/posts$ cat 2026/10/09/python-wind-excel-com.md
+      </div>
+      <h1 class="post-title" itemprop="headline">Python 调用 Wind Excel 插件（COM）</h1>
+      <div class="post-meta-bar">
+        <span class="post-meta-item">DATE <strong>2026-10-09</strong></span>
+        <span class="post-meta-item">WORDS <strong>1015</strong></span>
+        <span class="post-meta-item">EST <strong>~3 min</strong></span>
+        
+          <a class="pill green" href="/categories/tutorials/">tutorials</a>
+        
+        
+          <a class="mini-tag" href="/tags/python/">#python</a>
+        
+          <a class="mini-tag" href="/tags/wind/">#wind</a>
+        
+          <a class="mini-tag" href="/tags/excel/">#excel</a>
+        
+          <a class="mini-tag" href="/tags/com/">#com</a>
+        
+          <a class="mini-tag" href="/tags/%E8%A1%8C%E6%83%85/">#行情</a>
+        
+      </div>
+    </header>
+
+    
+    <details class="mobile-toc">
+      <summary>▌ OUTLINE // 展开目录</summary>
+      <nav class="toc-list" aria-label="文章目录">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A7%82%E7%82%B9"><span class="toc-text">核心观点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%BC%8F"><span class="toc-text">实现方式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B0%83%E7%94%A8%E9%93%BE"><span class="toc-text">调用链</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Excel-%E4%B8%8E%E8%BD%AE%E8%AF%A2%E7%BA%A6%E6%9D%9F"><span class="toc-text">Excel 与轮询约束</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0-Python-%E5%B0%81%E8%A3%85-vs-HTTP-API"><span class="toc-text">本地 Python 封装 vs HTTP API</span></a></li></ol></li></ol>
+      </nav>
+    </details>
+    
+
+    <div class="prose" itemprop="articleBody">
+      <h2 id="核心观点"><a href="#核心观点" class="headerlink" title="核心观点"></a>核心观点</h2><p>在已安装并登录 Wind 终端、且 Excel 插件可用的 Windows 桌面上，可以用 Python 的 <code>pywin32</code> 通过 COM 自动化 Excel：把 <code>WSI</code>、<code>RTD</code> 等 Wind 公式写入单元格，再读取单元格结果，封装成项目可调用的 Python 函数。这样得到的是本机适配层，不会把 Excel 插件变成 Wind 官方 HTTP API，也不需要拦截终端网络请求。</p>
+<h2 id="实现方式"><a href="#实现方式" class="headerlink" title="实现方式"></a>实现方式</h2><h3 id="调用链"><a href="#调用链" class="headerlink" title="调用链"></a>调用链</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Python 调用方</span><br><span class="line">  → 本地 provider 函数</span><br><span class="line">  → Windows COM 自动化</span><br><span class="line">  → 独立 Excel 实例中的 Wind 插件公式</span><br><span class="line">  → 读取并规范化工作表结果</span><br></pre></td></tr></table></figure>
+
+<p>运行前需要 Windows、Microsoft Excel、已登录且有相应行情权限的 Wind 终端、启用的 Wind Excel 插件，以及与 Excel 位数相匹配的 Python&#x2F;<code>pywin32</code> 环境。公式能否返回数据仍受终端登录状态、插件连接状态、账号权限和 Wind 服务状态影响。</p>
+<p>封装后的批量调用示例：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> providers.wind <span class="keyword">import</span> get_minutely_data_batch</span><br><span class="line"></span><br><span class="line">payloads = get_minutely_data_batch([</span><br><span class="line">    (<span class="number">1</span>, <span class="string">&quot;513090&quot;</span>),  <span class="comment"># 上海</span></span><br><span class="line">    (<span class="number">0</span>, <span class="string">&quot;159326&quot;</span>),  <span class="comment"># 深圳</span></span><br><span class="line">])</span><br><span class="line">minute_rows = payloads[(<span class="number">1</span>, <span class="string">&quot;513090&quot;</span>)][<span class="string">&quot;data&quot;</span>][<span class="string">&quot;trends&quot;</span>]</span><br></pre></td></tr></table></figure>
+
+<p>底层 provider 使用 <code>DispatchEx(&quot;Excel.Application&quot;)</code> 创建独立的后台 Excel 实例，确认 <code>WDF.Addin</code> 已连接，然后向单元格写入类似下面的公式：</p>
+<figure class="highlight excel"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">=WSI(<span class="string">&quot;513090.SH&quot;</span>,<span class="string">&quot;open,high,low,close,volume,amt&quot;</span>,<span class="string">&quot;2026-10-09 09:30:00&quot;</span>,<span class="string">&quot;2026-10-09 15:00:00&quot;</span>,<span class="string">&quot;BarSize=1&quot;</span>)</span><br><span class="line">=<span class="built_in">RTD</span>(<span class="string">&quot;wdf.rtq&quot;</span>,,<span class="string">&quot;513090.SH&quot;</span>,<span class="string">&quot;rt_last&quot;</span>,<span class="string">&quot;RT_Price&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p><code>WSI</code> 用来取得当日一分钟 OHLCV 和成交额；<code>RTD</code> 提供实时价及累计成交量、成交额，用于修正尚未结束的当前分钟。当前分钟的高低价和成交量额会随实时数据变化；下一次 <code>WSI</code> 分钟数据刷新后，分钟记录可能再被校正。</p>
+<h3 id="Excel-与轮询约束"><a href="#Excel-与轮询约束" class="headerlink" title="Excel 与轮询约束"></a>Excel 与轮询约束</h3><ul>
+<li><strong>单线程亲和性</strong>：Excel COM 对象由创建它的线程拥有。应将 Excel&#x2F;COM 操作放进一个专用工作线程和单个 Excel 实例中，多个标的作为一个批次提交；不要让多个线程同时操作同一个 Excel 对象。</li>
+<li><strong>分级缓存</strong>：<code>WSI</code> 结果按分钟缓存；每轮批量采集优先读取 <code>RTD</code>，避免每次都重新拉取整日分钟序列。首次启动或新分钟切换时的 <code>WSI</code> 计算会明显慢于同一分钟里的 <code>RTD</code> 读取。</li>
+<li><strong>盘中口径</strong>：分钟快照会实时修正当前分钟，若下游用于面板指标或交易信号计算，需注意分钟结束前指标和信号仍可能跳变。</li>
+<li><strong>实测耗时参考</strong>：本机对 4 个 ETF 标的实测，首次请求（含 <code>WSI</code> 初始化）约 13.2–13.5 秒；同一分钟内的后续批次读取约 0.07 秒，优化 SQLite 重复写入后的完整刷新约 0.09 秒（具体耗时与机器和网络环境相关）。</li>
+</ul>
+<h3 id="本地-Python-封装-vs-HTTP-API"><a href="#本地-Python-封装-vs-HTTP-API" class="headerlink" title="本地 Python 封装 vs HTTP API"></a>本地 Python 封装 vs HTTP API</h3><p>Python 程序可以直接调用本地 provider 函数。如果前端监控面板需要读取数据，通常只需在本机回环地址（如 <code>127.0.0.1:&lt;port&gt;</code>）暴露一个只读状态接口（例如 <code>GET /api/status</code>），返回当前关注列表的快照与信号，而<strong>不是</strong>将其伪装成接受任意证券代码的通用 Wind HTTP API。</p>
+<p>如果确有跨进程 HTTP 查询需求，建议单独明确以下边界：</p>
+<ol>
+<li>明确定义请求参数、返回字段、访问控制和错误语义；</li>
+<li>服务运行在可访问 Wind Excel 插件的 Windows 桌面用户会话中；</li>
+<li>接口状态必须如实区分「Wind 实时数据」与「失败回退缓存」，不要把缓存数据标记为实时连接。</li>
+</ol>
+<p>Wind Excel 自动化强依赖桌面 Excel 进程和登录会话，不适合直接当作无界面服务器上的高可用后台服务；不同 Wind 终端版本、Excel 位数及插件配置下，公式参数与刷新行为也建议先在目标环境验证。</p>
+
+    </div>
+
+    <nav class="post-nav" aria-label="上下篇导航">
+      
+        <a class="post-nav-card prev" href="/2026/11/18/pi-subagent-boundaries-and-cost/">
+          <span class="post-nav-dir">← NEWER</span>
+          <span class="post-nav-title">Pi 子代理：工具边界、编排语义与成本控制</span>
+        </a>
+      
+      
+        <a class="post-nav-card next" href="/2026/09/28/%E4%B8%BA%E4%BB%80%E4%B9%88%E6%88%91%E9%80%89%E6%8B%A9pi/">
+          <span class="post-nav-dir">OLDER →</span>
+          <span class="post-nav-title">为什么我选择pi</span>
+        </a>
+      
+    </nav>
+  </article>
+
+  <aside class="post-aside">
+    
+      <section class="panel aside-toc">
+        <div class="panel-head">
+          <h2>OUTLINE // 目录</h2>
+        </div>
+        <nav class="toc-list" aria-label="文章目录">
+          <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A7%82%E7%82%B9"><span class="toc-text">核心观点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%BC%8F"><span class="toc-text">实现方式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B0%83%E7%94%A8%E9%93%BE"><span class="toc-text">调用链</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Excel-%E4%B8%8E%E8%BD%AE%E8%AF%A2%E7%BA%A6%E6%9D%9F"><span class="toc-text">Excel 与轮询约束</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0-Python-%E5%B0%81%E8%A3%85-vs-HTTP-API"><span class="toc-text">本地 Python 封装 vs HTTP API</span></a></li></ol></li></ol>
+        </nav>
+      </section>
+    
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="cyan">META // 信息</h2>
+      </div>
+      <div class="aside-kv">
+        <div class="aside-kv-row"><span>作者</span><b>Euclid Jie</b></div>
+        <div class="aside-kv-row"><span>发布</span><b>2026-10-09</b></div>
+        <div class="aside-kv-row"><span>字数</span><b>1015</b></div>
+        <div class="aside-kv-row"><span>阅读</span><b>~3 min</b></div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <a class="btn" href="/">← 首页</a>
+        <a class="btn" href="/archives/">归档</a>
+      </div>
+    </section>
+  </aside>
+</div>
+
+    </main>
+    
+<footer class="tui-footer">
+  <span class="ok">● ONLINE</span>
+  <span class="sep">|</span>
+  <span class="path">~/2026/10/09/python-wind-excel-com/</span>
+  
+    <span class="sep">|</span>
+    <span>READ <span class="prog" id="read-progress">0%</span></span>
+  
+  <span class="right">
+    <span class="hide-sm">© 2023–2026 Euclid Jie</span>
+    
+      <a href="mailto:ouweijie123@outlook.com" class="hide-sm">Email</a>
+    
+    <button type="button" class="tui-top-btn" id="tui-top-btn">↑ TOP</button>
+  </span>
+</footer>
+
+  </div>
+  <script src="/js/paper-tui.js"></script>
+</body>
+</html>

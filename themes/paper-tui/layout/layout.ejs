@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="<%= config.language || 'zh-CN' %>">
+<%- partial('_partial/head') %>
+<body>
+  <div class="app">
+    <%- partial('_partial/topbar') %>
+    <main class="wrap">
+      <%- body %>
+    </main>
+    <%- partial('_partial/footer') %>
+  </div>
+  <script src="<%- url_for('/js/paper-tui.js') %>"></script>
+</body>
+</html>

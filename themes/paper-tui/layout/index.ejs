@@ -1,0 +1,133 @@
+<%
+  var allPosts = site.posts.sort('date', -1).toArray();
+  var latestPost = allPosts[0];
+  var oldestPost = allPosts[allPosts.length - 1];
+  var latestYear = latestPost ? date(latestPost.date, 'YYYY') : '';
+  var oldestYear = oldestPost ? date(oldestPost.date, 'YYYY') : '';
+  var latestYearCount = allPosts.filter(function (p) { return date(p.date, 'YYYY') === latestYear; }).length;
+  var cats = site.categories.sort('length', -1).toArray();
+  var tags = site.tags.sort('length', -1).toArray();
+%>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-cmd">
+      <span class="prompt"><%= theme.hero_prompt || 'euclid@blog' %></span>:~$ <%= theme.hero_cmd || 'ls -lt posts/ --format=tui' %>
+    </div>
+    <h1 class="hero-title"><%= config.title %></h1>
+    <div class="hero-sub"><%= theme.hero_sub || config.description || '' %></div>
+  </div>
+  <div class="hero-tags">
+    <% cats.forEach(function (c) { %>
+      <a class="pill <%= cat_color(c.name) %>" href="<%- url_for(c.path) %>"><%= c.name %> · <%= c.length %></a>
+    <% }); %>
+    <% if (theme.links && theme.links.email) { %>
+      <a class="pill muted" href="<%- theme.links.email %>">Email</a>
+    <% } %>
+  </div>
+</section>
+
+<section class="grid-4" aria-label="站点概览">
+  <div class="kpi">
+    <div class="kpi-label"><span>ARTICLES</span><span class="pill green">PUBLISHED</span></div>
+    <div class="kpi-val blue"><%= allPosts.length %></div>
+    <div class="kpi-sub">最近更新 <%= latestPost ? date(latestPost.date, 'YYYY-MM-DD') : '-' %></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><span>THIS YEAR</span><span class="pill cyan"><%= latestYear || '-' %></span></div>
+    <div class="kpi-val cyan"><%= latestYearCount %></div>
+    <div class="kpi-sub">写作跨度 <%= oldestYear %>–<%= latestYear %></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><span>CATEGORIES</span><span class="pill purple">INDEX</span></div>
+    <div class="kpi-val purple"><%= cats.length %></div>
+    <div class="kpi-sub"><%= cats.slice(0, 3).map(function (c) { return c.name; }).join(' / ') || 'uncategorized' %></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><span>TOPICS &amp; TAGS</span><span class="pill amber">TOP</span></div>
+    <div class="kpi-val amber"><%= tags.length %></div>
+    <div class="kpi-sub">高频：<%= tags.slice(0, 3).map(function (t) { return '#' + t.name; }).join(' ') %></div>
+  </div>
+</section>
+
+<section class="panel" id="posts">
+  <div class="panel-head">
+    <h2>ARTICLES // 文章目录</h2>
+    <div class="head-meta">
+      <span id="post-visible-count"><%= allPosts.length %> / <%= allPosts.length %> 篇</span>
+      <span>· 按发布时间倒序</span>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <input type="search" id="post-search" class="search-in" placeholder="搜索标题 / 标签 / 分类..." autocomplete="off">
+      <span class="search-kbd">/</span>
+    </div>
+    <div class="legend" role="group" aria-label="按分类筛选">
+      <button type="button" class="lg" data-cat-filter="all" aria-pressed="true">全部 (<%= allPosts.length %>)</button>
+      <% cats.forEach(function (c) { %>
+        <button type="button" class="lg" data-cat-filter="<%= c.name %>" aria-pressed="false"><%= c.name %> (<%= c.length %>)</button>
+      <% }); %>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="post-table">
+      <thead>
+        <tr>
+          <th class="col-date">DATE</th>
+          <th>TITLE &amp; TAGS</th>
+          <th class="col-cat">CATEGORY</th>
+          <th class="col-meta">READ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% allPosts.forEach(function (post) {
+          var postCats = post.categories ? post.categories.toArray() : [];
+          var primaryCat = postCats.length ? postCats[0].name : '';
+          var postTags = post.tags ? post.tags.toArray() : [];
+          var stats = word_stats(post.content);
+          var searchBlob = [post.title, primaryCat].concat(postTags.map(function (t) { return t.name; })).join(' ');
+        %>
+        <tr data-post-row data-cat="<%= primaryCat %>" data-search="<%= searchBlob %>">
+          <td class="col-date"><%= date(post.date, 'YYYY-MM-DD') %></td>
+          <td>
+            <a class="post-link" href="<%- url_for(post.path) %>"><%= post.title %></a>
+            <% if (postTags.length) { %>
+              <span class="row-tags">
+                <% postTags.slice(0, 4).forEach(function (t) { %>
+                  <a class="mini-tag" href="<%- url_for(t.path) %>">#<%= t.name %></a>
+                <% }); %>
+              </span>
+            <% } %>
+          </td>
+          <td class="col-cat">
+            <% if (primaryCat) { %>
+              <a class="pill <%= cat_color(primaryCat) %>" href="<%- url_for(postCats[0].path) %>"><%= primaryCat %></a>
+            <% } else { %>
+              <span class="pill muted">notes</span>
+            <% } %>
+          </td>
+          <td class="col-meta"><%= stats.minutes %> min</td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <div id="post-empty-state" class="empty-state" hidden>没有匹配的文章，换个关键词或清空筛选试试。</div>
+  </div>
+</section>
+
+<% if (tags.length) { %>
+<section class="panel" id="topics">
+  <div class="panel-head">
+    <h2 class="cyan">TOPICS // 标签索引</h2>
+    <div class="head-meta"><a href="<%- url_for('/tags/') %>">查看全部标签 →</a></div>
+  </div>
+  <div class="chips">
+    <% tags.forEach(function (t) { %>
+      <a class="chip" href="<%- url_for(t.path) %>"><span>#<%= t.name %></span><b><%= t.length %></b></a>
+    <% }); %>
+  </div>
+</section>
+<% } %>

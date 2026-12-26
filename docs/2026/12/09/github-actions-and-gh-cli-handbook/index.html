@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6feb">
+  
+  <title>GitHub Actions 与 gh CLI 实战手册 · Euclid Jie&#39;s Blog</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231f6feb'/%3E%3Ctext x='50' y='67' font-family='monospace' font-size='44' font-weight='700' fill='%23fff' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/paper-tui.css">
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">EUCLID</span>
+    <span class="brand-text">blog:// euclid-jie</span>
+    
+      <span class="brand-sub">notes · tools · engineering</span>
+    
+  </a>
+  <nav class="top-nav" aria-label="主导航">
+    
+      <a class="btn" href="/">首页</a>
+    
+      <a class="btn" href="/archives/">归档</a>
+    
+      <a class="btn" href="/tags/">标签</a>
+    
+      <a class="btn" href="/about/">关于</a>
+    
+    
+      <a class="btn" href="https://github.com/Euclid-Jie" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    
+  </nav>
+</header>
+
+    <main class="wrap">
+      
+
+<div class="post-grid">
+  <article class="panel" itemscope itemtype="http://schema.org/BlogPosting">
+    <header class="post-header">
+      <div class="hero-cmd">
+        <span class="prompt">euclid@blog</span>:~/posts$ cat 2026/12/09/github-actions-and-gh-cli-handbook.md
+      </div>
+      <h1 class="post-title" itemprop="headline">GitHub Actions 与 gh CLI 实战手册</h1>
+      <div class="post-meta-bar">
+        <span class="post-meta-item">DATE <strong>2026-12-09</strong></span>
+        <span class="post-meta-item">WORDS <strong>2948</strong></span>
+        <span class="post-meta-item">EST <strong>~8 min</strong></span>
+        
+          <a class="pill green" href="/categories/tutorials/">tutorials</a>
+        
+        
+          <a class="mini-tag" href="/tags/github-actions/">#github-actions</a>
+        
+          <a class="mini-tag" href="/tags/gh-cli/">#gh-cli</a>
+        
+          <a class="mini-tag" href="/tags/ci-cd/">#ci-cd</a>
+        
+          <a class="mini-tag" href="/tags/cron/">#cron</a>
+        
+      </div>
+    </header>
+
+    
+    <details class="mobile-toc">
+      <summary>▌ OUTLINE // 展开目录</summary>
+      <nav class="toc-list" aria-label="文章目录">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A7%82%E7%82%B9"><span class="toc-text">核心观点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BF%83%E6%99%BA%E6%A8%A1%E5%9E%8B"><span class="toc-text">心智模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E4%B8%AA%E5%86%B3%E5%AE%9A%E4%B8%80%E5%88%87%E7%9A%84%E6%9C%BA%E5%88%B6"><span class="toc-text">四个决定一切的机制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-GITHUB-TOKEN-%E5%92%8C%E2%80%9D%E4%B8%8D%E7%BA%A7%E8%81%94%E2%80%9D%E8%A7%84%E5%88%99"><span class="toc-text">1. GITHUB_TOKEN 和”不级联”规则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-permissions%EF%BC%9A%E9%BB%98%E8%AE%A4%E5%8F%AA%E6%9C%89-read"><span class="toc-text">2. permissions：默认只有 read</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-environment%EF%BC%9Asecret-%E7%9A%84%E5%91%BD%E5%90%8D%E7%A9%BA%E9%97%B4"><span class="toc-text">3. environment：secret 的命名空间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-workflow-call%EF%BC%9Aworkflow-%E4%B9%8B%E9%97%B4%E5%A4%8D%E7%94%A8"><span class="toc-text">4. workflow_call：workflow 之间复用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#gh-CLI%EF%BC%9A%E6%8A%8A%E5%AE%83%E5%BD%93%E6%88%90-API-%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="toc-text">gh CLI：把它当成 API 客户端</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AB%98%E9%A2%91%E6%8E%92%E9%94%99%E5%91%BD%E4%BB%A4"><span class="toc-text">高频排错命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%92%E9%94%99%E9%80%9F%E6%9F%A5%E8%A1%A8%EF%BC%88%E4%BB%8E%E7%97%87%E7%8A%B6%E5%88%B0%E5%91%BD%E4%BB%A4%EF%BC%89"><span class="toc-text">排错速查表（从症状到命令）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B%EF%BC%9A%E7%BB%99%E2%80%9D%E4%BA%A4%E6%98%93%E6%97%A5%E5%8E%86%E8%8A%82%E5%81%87%E6%97%A5%E8%A1%A8%E8%87%AA%E5%8A%A8%E6%A0%B8%E5%AF%B9%E2%80%9D%E6%8E%A5%E4%B8%8A-CI"><span class="toc-text">案例：给”交易日历节假日表自动核对”接上 CI</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E8%B8%A9%E8%BF%87%E7%9A%84%E4%BA%94%E4%B8%AA%E5%9D%91"><span class="toc-text">实战踩过的五个坑</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91-1%EF%BC%9Aubuntu-latest-%E4%BC%9A%E6%BC%82%E7%A7%BB%EF%BC%8C%E6%97%A7-Python-%E9%A6%96%E5%85%88%E8%A2%AB%E6%89%93%E6%AD%BB"><span class="toc-text">坑 1：ubuntu-latest 会漂移，旧 Python 首先被打死</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91-2%EF%BC%9Apersist-credentials-false-%E8%AE%A9-git-push-%E7%9B%B4%E6%8E%A5%E5%A4%B1%E8%B4%A5"><span class="toc-text">坑 2：persist-credentials: false 让 git push 直接失败</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91-3%EF%BC%9AGITHUB-TOKEN-%E6%8E%A8%E7%9A%84%E6%8F%90%E4%BA%A4%E4%B8%8D%E8%A7%A6%E5%8F%91%E4%B8%8B%E6%B8%B8"><span class="toc-text">坑 3：GITHUB_TOKEN 推的提交不触发下游</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91-4%EF%BC%9A%E8%B7%A8%E4%BB%93%E5%BA%93%E5%A5%91%E7%BA%A6%E2%80%94%E2%80%94%E4%B8%8B%E6%B8%B8%E6%A0%A1%E9%AA%8C%E5%99%A8%E6%AF%94%E4%BD%A0%E6%83%B3%E7%9A%84%E4%B8%A5%E6%A0%BC"><span class="toc-text">坑 4：跨仓库契约——下游校验器比你想的严格</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91-5%EF%BC%9A%E8%87%AA%E5%8A%A8%E6%8F%90%E4%BA%A4%E7%9A%84%E9%A2%91%E7%8E%87%E7%AD%89%E4%BA%8E%E6%89%93%E6%89%B0%E9%A2%91%E7%8E%87"><span class="toc-text">坑 5：自动提交的频率等于打扰频率</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E4%B8%8D%E8%A6%81%E7%94%A8-Actions"><span class="toc-text">什么时候不要用 Actions</span></a></li></ol>
+      </nav>
+    </details>
+    
+
+    <div class="prose" itemprop="articleBody">
+      <h2 id="核心观点"><a href="#核心观点" class="headerlink" title="核心观点"></a>核心观点</h2><ul>
+<li><strong>Actions &#x3D; 事件 → 作业 → 步骤</strong>，”自动”只发生在你声明过的事件上。push 一个提交时哪些 workflow 会跑、哪些不会，是可以精确推演出来的，不需要猜。</li>
+<li><strong><code>gh</code> 就是 GitHub REST API 的命令行封装</strong>，没有魔法。凡是网页上能点出来的状态（运行历史、失败日志、分支保护、environment 里的变量名单），<code>gh api</code> 都能读。这一条决定了排错方式：<strong>不要靠刷新网页，靠读接口</strong>。</li>
+<li>真正让人卡住的从来不是 YAML 语法，而是四个<strong>默认行为</strong>：<code>GITHUB_TOKEN</code> 推的提交不触发下游 workflow、token 默认只有 <code>read</code>、secret 属于 environment 而不是仓库、<code>ubuntu-latest</code> 会漂移。</li>
+<li>自动化最容易被设计坏的环节不是”跑不跑得起来”，而是<strong>跑起来之后多久打扰一次人</strong>。一个每天产生一次空提交的 workflow，等于没有 workflow。</li>
+</ul>
+<h2 id="心智模型"><a href="#心智模型" class="headerlink" title="心智模型"></a>心智模型</h2><p>五个概念，从大到小：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>是什么</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>workflow</strong></td>
+<td>一个 <code>.github/workflows/*.yml</code> 文件</td>
+<td>由 <code>on:</code> 里的事件触发</td>
+</tr>
+<tr>
+<td><strong>job</strong></td>
+<td>workflow 里的一项工作，默认并行跑</td>
+<td>有自己的 <code>runs-on</code>（全新虚拟机）和 <code>permissions</code>、<code>environment</code></td>
+</tr>
+<tr>
+<td><strong>step</strong></td>
+<td>job 里的一步，串行</td>
+<td>同一 job 的 step 共享工作区和 shell，<strong>env 不自动跨 step</strong>（要用 <code>$GITHUB_OUTPUT</code> 传）</td>
+</tr>
+<tr>
+<td><strong>runner</strong></td>
+<td>执行 job 的机器</td>
+<td><code>ubuntu-latest</code> 是<strong>滚动标签</strong>，会随年份换大版本</td>
+</tr>
+<tr>
+<td><strong>event</strong></td>
+<td>触发源</td>
+<td><code>push</code> &#x2F; <code>schedule</code> &#x2F; <code>workflow_dispatch</code> &#x2F; <code>workflow_call</code> &#x2F; <code>pull_request</code> …</td>
+</tr>
+</tbody></table>
+<p>几个容易忽略的事实：</p>
+<ul>
+<li><strong>每个 job 是一台全新的机器</strong>，所以 <code>git clone</code>、<code>pip install</code> 都要重做；想共享产物必须显式 <code>actions/upload-artifact</code>。</li>
+<li><strong>job 里某一步返回非 0 就整个 job 失败</strong>，后续 step 默认跳过。所以”校验 → 部署”应该拆成两个 job（或者至少两步），否则校验挂了部署也会跟着挂，但错误信息被埋在一起。</li>
+<li><code>set -euo pipefail</code> 是 <code>run:</code> 块里最值钱的一行。Actions 默认用 <code>bash -e</code>，但 <code>pipefail</code> 不开——<code>a | b</code> 里 <code>a</code> 失败会被吞掉。</li>
+</ul>
+<h2 id="四个决定一切的机制"><a href="#四个决定一切的机制" class="headerlink" title="四个决定一切的机制"></a>四个决定一切的机制</h2><h3 id="1-GITHUB-TOKEN-和”不级联”规则"><a href="#1-GITHUB-TOKEN-和”不级联”规则" class="headerlink" title="1. GITHUB_TOKEN 和”不级联”规则"></a>1. <code>GITHUB_TOKEN</code> 和”不级联”规则</h3><p>每次运行都会自动注入一个 <code>GITHUB_TOKEN</code>，不需要你创建 PAT。它有一个<strong>必须记住</strong>的行为：</p>
+<blockquote>
+<p><strong>用 <code>GITHUB_TOKEN</code> 推出去的提交，不会触发其他 workflow。</strong></p>
+</blockquote>
+<p>这是防止递归（workflow 推提交 → 触发 workflow → 再推…）的设计，但它意味着：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">job A 用 GITHUB_TOKEN 提交 → push 事件产生 ✗ 但依赖 push 的 workflow 不跑</span><br></pre></td></tr></table></figure>
+
+<p>想要「自动更新 → 自动部署」这条链，只有两种办法：</p>
+<ol>
+<li><strong>显式调用</strong>：让 A 去 <code>uses: ./.github/workflows/deploy.yml</code>（要求 deploy 声明 <code>on: workflow_call</code>）。推荐。</li>
+<li>用一个 PAT 或 GitHub App token 去推（会级联，但要管理额外凭据）。</li>
+</ol>
+<p>做自动化时这是<strong>第一顺位要问的问题</strong>：”我推完之后，我以为会跑的东西真的会跑吗？”</p>
+<h3 id="2-permissions：默认只有-read"><a href="#2-permissions：默认只有-read" class="headerlink" title="2. permissions：默认只有 read"></a>2. <code>permissions</code>：默认只有 <code>read</code></h3><p>仓库默认 <code>GITHUB_TOKEN</code> 权限是 <code>read</code>：</p>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">gh api repos/&lt;owner&gt;/&lt;repo&gt;/actions/permissions/workflow</span><br><span class="line"><span class="comment"># &#123;&quot;default_workflow_permissions&quot;:&quot;read&quot;,&quot;can_approve_pull_request_reviews&quot;:false&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>所以<strong>任何要写东西的 workflow 都必须在 job 级显式提权</strong>，否则 <code>git push</code> 会以 403 收场：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">jobs:</span></span><br><span class="line">  <span class="attr">update:</span></span><br><span class="line">    <span class="attr">permissions:</span></span><br><span class="line">      <span class="attr">contents:</span> <span class="string">write</span>     <span class="comment"># 只在这一 job 内提权</span></span><br></pre></td></tr></table></figure>
+
+<p>原则：<strong>提权写在需要它的 job 上，不要写在文件顶部的全局 <code>permissions:</code> 里</strong>。顶部的 <code>permissions: contents: read</code> 是默认下限，job 级覆盖它。</p>
+<h3 id="3-environment：secret-的命名空间"><a href="#3-environment：secret-的命名空间" class="headerlink" title="3. environment：secret 的命名空间"></a>3. <code>environment</code>：secret 的命名空间</h3><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">jobs:</span></span><br><span class="line">  <span class="attr">deploy:</span></span><br><span class="line">    <span class="attr">environment:</span> <span class="string">production</span>      <span class="comment"># ← 这一行决定了 secrets 从哪来</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>environment: production</code> 的 job 才能读到该 environment 下的 secret &#x2F; variable。</li>
+<li>反过来，<strong>没有这行的 job 读不到它们</strong>，即使 secret 名字写对了——报错是”empty value”，非常容易误判成”secret 没配”。</li>
+<li>environment 还能挂审批规则（required reviewers），这时候 job 会停在 “Waiting for review”。</li>
+</ul>
+<p>查名字（不是查值，值永远读不到）：</p>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">gh api repos/&lt;<span class="built_in">R</span>&gt;/environments                              <span class="comment"># 有哪些 environment</span></span><br><span class="line">gh api repos/&lt;<span class="built_in">R</span>&gt;/environments/production/variables <span class="literal">--jq</span> <span class="string">&#x27;.variables[].name&#x27;</span></span><br><span class="line">gh api repos/&lt;<span class="built_in">R</span>&gt;/environments/production/secrets   <span class="literal">--jq</span> <span class="string">&#x27;.secrets[].name&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="4-workflow-call：workflow-之间复用"><a href="#4-workflow-call：workflow-之间复用" class="headerlink" title="4. workflow_call：workflow 之间复用"></a>4. <code>workflow_call</code>：workflow 之间复用</h3><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># deploy.yml —— 既接受 push，也接受被别的 workflow 调用</span></span><br><span class="line"><span class="attr">on:</span></span><br><span class="line">  <span class="attr">push:</span></span><br><span class="line">    <span class="attr">paths:</span> [<span class="string">&quot;some-file.txt&quot;</span>]</span><br><span class="line">  <span class="attr">workflow_call:</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># update.yml —— 推完之后显式串上去</span></span><br><span class="line"><span class="attr">jobs:</span></span><br><span class="line">  <span class="attr">update:</span>   &#123; <span class="string">...</span> &#125;</span><br><span class="line">  <span class="attr">deploy:</span></span><br><span class="line">    <span class="attr">needs:</span> <span class="string">update</span></span><br><span class="line">    <span class="attr">if:</span> <span class="string">needs.update.outputs.changed</span> <span class="string">==</span> <span class="string">&#x27;true&#x27;</span></span><br><span class="line">    <span class="attr">uses:</span> <span class="string">./.github/workflows/deploy.yml</span></span><br><span class="line">    <span class="attr">secrets:</span> <span class="string">inherit</span></span><br></pre></td></tr></table></figure>
+
+<p>要点：被调用的 workflow 自己声明 <code>environment: production</code>，所以它的 secret 在那个 environment 里解析，<code>secrets: inherit</code> 只是把调用方的 secret 一并传过去（很多场景甚至不需要传）。</p>
+<h2 id="gh-CLI：把它当成-API-客户端"><a href="#gh-CLI：把它当成-API-客户端" class="headerlink" title="gh CLI：把它当成 API 客户端"></a>gh CLI：把它当成 API 客户端</h2><p><code>gh</code> 的价值不在 <code>gh pr create</code> 这类”方便命令”，而在<strong>它让你不用打开浏览器就能把状态读全</strong>。</p>
+<h3 id="高频排错命令"><a href="#高频排错命令" class="headerlink" title="高频排错命令"></a>高频排错命令</h3><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>看最近几次运行（状态&#x2F;结论&#x2F;耗时）</td>
+<td><code>gh run list --limit 5</code></td>
+</tr>
+<tr>
+<td>只看某个 workflow</td>
+<td><code>gh run list --workflow=update-holiday.yml --limit 3</code></td>
+</tr>
+<tr>
+<td>等正在跑的结束</td>
+<td><code>gh run watch</code></td>
+</tr>
+<tr>
+<td><strong>只看失败的日志</strong></td>
+<td><code>gh run view &lt;id&gt; --log-failed</code></td>
+</tr>
+<tr>
+<td>看每个 matrix 分支各自的结论</td>
+<td><code>gh run view &lt;id&gt; --json jobs --jq &#39;.jobs[] | &quot;\(.name)\t\(.conclusion)&quot;&#39;</code></td>
+</tr>
+<tr>
+<td>全文日志里捞关键行</td>
+<td><code>gh run view &lt;id&gt; --log | grep -i &quot;keyword&quot;</code></td>
+</tr>
+<tr>
+<td>手动触发（带输入）</td>
+<td><code>gh workflow run update-holiday.yml -f dry_run=true</code></td>
+</tr>
+<tr>
+<td>列出&#x2F;启停 workflow</td>
+<td><code>gh workflow list</code> &#x2F; <code>gh workflow enable &lt;file&gt;</code></td>
+</tr>
+<tr>
+<td>分支保护</td>
+<td><code>gh api repos/&lt;R&gt;/branches/master/protection</code>（404 &#x3D; 没开保护 &#x3D; bot 能直推）</td>
+</tr>
+<tr>
+<td>仓库级变量&#x2F;密钥名单</td>
+<td><code>gh variable list -R &lt;R&gt;</code> &#x2F; <code>gh secret list -R &lt;R&gt;</code></td>
+</tr>
+<tr>
+<td>任意原始接口</td>
+<td><code>gh api &lt;path&gt; --jq &#39;&lt;filter&gt;&#39;</code></td>
+</tr>
+</tbody></table>
+<p><code>--json ... --jq ...</code> 这个组合是排错主力：<code>gh</code> 把结构化数据吐出来，<code>jq</code> 选字段，避免在大段日志里用眼睛找。</p>
+<h3 id="排错速查表（从症状到命令）"><a href="#排错速查表（从症状到命令）" class="headerlink" title="排错速查表（从症状到命令）"></a>排错速查表（从症状到命令）</h3><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>先看什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>整个 run 红</td>
+<td><code>gh run view &lt;id&gt; --json jobs</code> → 定位是哪个 matrix 分支</td>
+</tr>
+<tr>
+<td>某 job 红</td>
+<td><code>gh run view &lt;id&gt; --log-failed</code> → 只看失败步骤</td>
+</tr>
+<tr>
+<td>红在 <code>Set up Python</code></td>
+<td>runner 镜像换了，版本没有对应构建（见下文坑 1）</td>
+</tr>
+<tr>
+<td>红在 <code>git push</code></td>
+<td>403 → <code>permissions</code>；<code>could not read Username</code> → <code>persist-credentials: false</code></td>
+</tr>
+<tr>
+<td>部署成功了但下游没跑</td>
+<td><code>GITHUB_TOKEN</code> 不级联（见上文机制 1）</td>
+</tr>
+<tr>
+<td>secret 读成空</td>
+<td>job 少了 <code>environment:</code> 那行</td>
+</tr>
+<tr>
+<td>计划任务不跑</td>
+<td>60 天无活动会被自动禁用；<code>gh workflow enable</code> 恢复</td>
+</tr>
+</tbody></table>
+<h2 id="案例：给”交易日历节假日表自动核对”接上-CI"><a href="#案例：给”交易日历节假日表自动核对”接上-CI" class="headerlink" title="案例：给”交易日历节假日表自动核对”接上 CI"></a>案例：给”交易日历节假日表自动核对”接上 CI</h2><p>业务场景很典型：一个共用的交易日历文件（<code>Chinese_special_holiday.txt</code>）原本靠人工维护；有人忘了录新一年的假期，就会把节假日当成交易日，静默算错指标。</p>
+<p>改造后拆成三个 workflow：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">push 任意提交 ──────────► ci.yml              pytest × 3 个 Python 版本</span><br><span class="line">push 动了节假日表 ──────► deploy-holiday.yml  校验格式 → 部署到生产服务器</span><br><span class="line">每天 09:10 (cron) ──────► update-holiday.yml  拉公开指数行情 → diff → 有差异才提交</span><br><span class="line">                                │</span><br><span class="line">                                └─ changed == &#x27;true&#x27; 时 workflow_call → deploy-holiday.yml</span><br></pre></td></tr></table></figure>
+
+<p>推一个提交时的执行图可以精确预演：</p>
+<table>
+<thead>
+<tr>
+<th>workflow</th>
+<th>这次会跑吗</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ci.yml</code></td>
+<td>是</td>
+<td><code>on.push.branches: [master]</code></td>
+</tr>
+<tr>
+<td><code>deploy-holiday.yml</code></td>
+<td>是</td>
+<td><code>on.push.paths: [节假日表]</code>，且这次提交动了它</td>
+</tr>
+<tr>
+<td><code>update-holiday.yml</code></td>
+<td>否</td>
+<td>只有 <code>schedule</code> 和 <code>workflow_dispatch</code>，push 不触发</td>
+</tr>
+</tbody></table>
+<p>这套自动化能稳定运行的关键设计有三条，都值得复用：</p>
+<ol>
+<li><strong>数据源要能「自证」</strong>。用公开指数的真实日行情反查「哪些工作日没有交易」，比维护白名单更可靠——漏了就一定会被发现，因为那天没有行情。</li>
+<li><strong>危险的改动默认拒绝</strong>。脚本只自动<strong>新增</strong>假日；需要<strong>删除</strong>时必须人工加 <code>--allow-deletions</code>。这样即使上游数据脏了，也不会静默改写历史。</li>
+<li><strong>写回的内容必须幂等</strong>。<code>verified</code>（已核对到哪天）向下取到<strong>上一个月末</strong>再落盘，否则这个字段每天都变，每天都会产生一个空提交。</li>
+</ol>
+<h2 id="实战踩过的五个坑"><a href="#实战踩过的五个坑" class="headerlink" title="实战踩过的五个坑"></a>实战踩过的五个坑</h2><h3 id="坑-1：ubuntu-latest-会漂移，旧-Python-首先被打死"><a href="#坑-1：ubuntu-latest-会漂移，旧-Python-首先被打死" class="headerlink" title="坑 1：ubuntu-latest 会漂移，旧 Python 首先被打死"></a>坑 1：<code>ubuntu-latest</code> 会漂移，旧 Python 首先被打死</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">##[error]The version &#x27;3.9&#x27; with architecture &#x27;x64&#x27; was not found for Ubuntu 26.04.</span><br></pre></td></tr></table></figure>
+
+<p><code>ubuntu-latest</code> 从 24.04 滚到了 26.04，而 CPython 3.9 已 EOL，<code>actions/python-versions</code> 不再为新系统编译预构建包。查 manifest 确认：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">3.9.25  → linux 支持 22.04 / 24.04</span><br><span class="line">3.10.22 → linux 支持 22.04 / 24.04 / 26.04 / rhel 9 / rhel 10</span><br></pre></td></tr></table></figure>
+
+<p><strong>处理</strong>：CI 里显式钉 <code>runs-on: ubuntu-24.04</code>，而不是 <code>ubuntu-latest</code>。滚动标签适合”永远用最新”，不适合”要复现的历史版本组合”。</p>
+<p><strong>连带发现（更值钱）</strong>：把 3.9 修好之后还会挂在另一个地方——<code>pandas.resample(&quot;YE&quot;)</code> 的别名是 pandas <strong>2.2</strong> 才引入的，而 pandas 2.1.4 恰好是最后一个支持 Python 3.9 的版本：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pandas 2.2.3: resample(&quot;YE&quot;) -&gt; OK</span><br><span class="line">pandas 2.1.4: resample(&quot;YE&quot;) -&gt; ValueError: Invalid frequency: YE</span><br></pre></td></tr></table></figure>
+
+<p>把相关写法改为 <code>pd.Series(pd.to_datetime(x).year).value_counts()</code> 后彻底解耦。<strong>教训：矩阵里放老版本不是仪式，它是唯一能发现这类”宿主机上永远碰不到”的兼容性问题的办法。</strong></p>
+<h3 id="坑-2：persist-credentials-false-让-git-push-直接失败"><a href="#坑-2：persist-credentials-false-让-git-push-直接失败" class="headerlink" title="坑 2：persist-credentials: false 让 git push 直接失败"></a>坑 2：<code>persist-credentials: false</code> 让 <code>git push</code> 直接失败</h3><p>很多安全模板会写：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="bullet">-</span> <span class="attr">uses:</span> <span class="string">actions/checkout@&lt;sha&gt;</span></span><br><span class="line">  <span class="attr">with:</span></span><br><span class="line">    <span class="attr">persist-credentials:</span> <span class="literal">false</span>    <span class="comment"># 不把 token 留在 .git/config 里</span></span><br></pre></td></tr></table></figure>
+
+<p>这在<strong>只读</strong>的 job 里是对的。但在<strong>要 push 的 job</strong> 里，<code>git push</code> 会因为没有凭据而失败。要么改回 <code>true</code>，要么自己给 remote URL 注入 token。</p>
+<h3 id="坑-3：GITHUB-TOKEN-推的提交不触发下游"><a href="#坑-3：GITHUB-TOKEN-推的提交不触发下游" class="headerlink" title="坑 3：GITHUB_TOKEN 推的提交不触发下游"></a>坑 3：<code>GITHUB_TOKEN</code> 推的提交不触发下游</h3><p>设计”自动更新 → 自动部署”时最容易漏。症状很迷惑：<strong>提交明明推上去了，部署却没有任何运行记录</strong>。不是失败，是根本不存在——必须用 <code>workflow_call</code> 显式串起来。</p>
+<h3 id="坑-4：跨仓库契约——下游校验器比你想的严格"><a href="#坑-4：跨仓库契约——下游校验器比你想的严格" class="headerlink" title="坑 4：跨仓库契约——下游校验器比你想的严格"></a>坑 4：跨仓库契约——下游校验器比你想的严格</h3><p>仓库里的节假日表新增了 <code># coverage:</code> &#x2F; <code># verified:</code> 头部注释，而服务器上的更新脚本是这样校验的：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> <span class="keyword">not</span> re.fullmatch(<span class="string">r&quot;\d&#123;4&#125;-\d&#123;2&#125;-\d&#123;2&#125;&quot;</span>, raw):</span><br><span class="line">    <span class="keyword">raise</span> SystemExit(<span class="string">f&quot;invalid holiday date on line <span class="subst">&#123;line_number&#125;</span>&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p><strong>任何非日期行都会被拒</strong>。于是部署前必须做”传输前剥离注释”：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">grep -E <span class="string">&#x27;^[0-9]&#123;4&#125;-[0-9]&#123;2&#125;-[0-9]&#123;2&#125;$&#x27;</span> Chinese_special_holiday.txt | <span class="built_in">tr</span> -d <span class="string">&#x27;\r&#x27;</span> &gt; <span class="string">&quot;<span class="variable">$dates_only</span>&quot;</span></span><br><span class="line">ssh ... update-holiday &lt; <span class="string">&quot;<span class="variable">$dates_only</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>一般化的教训：<strong>给外部系统喂文件前，要去看那个系统怎么解析它</strong>，而不是假设”我这边格式变宽松了，对面也能接受”。校验前置在这里救了生产环境一次。</p>
+<h3 id="坑-5：自动提交的频率等于打扰频率"><a href="#坑-5：自动提交的频率等于打扰频率" class="headerlink" title="坑 5：自动提交的频率等于打扰频率"></a>坑 5：自动提交的频率等于打扰频率</h3><p>第一版实现把”已验证到哪天”逐日写入文件头。结果：每天跑一次自动更新，每天都因为这个字段产生 diff，每天都产生一个空提交。一年 200+ 个垃圾提交，比手工维护还烦。</p>
+<p><strong>处理</strong>：落盘前把该字段向下取整到上一个月末，一年最多变 12 次；要精确值时另留 <code>--verified-exact</code> 开关。设计任何”定时写文件”的任务时，先问一句：<strong>除业务数据外，我还写了什么会随时间变化的东西？</strong></p>
+<h2 id="什么时候不要用-Actions"><a href="#什么时候不要用-Actions" class="headerlink" title="什么时候不要用 Actions"></a>什么时候不要用 Actions</h2><ul>
+<li><strong>要访问内网&#x2F;私有数据库</strong>：GitHub 的 runner 在公网，连不到内网库。要么改成公网数据源，要么用 self-hosted runner。</li>
+<li><strong>需要跑在特定机器上的东西</strong>（软件许可证、本地 Excel 插件、桌面自动化）：用本地任务调度器比 Actions 合适。</li>
+<li><strong>执行时间接近 6 小时上限</strong>，或者需要长时间 GPU 的任务。</li>
+<li><strong>只想「记得做某件事」</strong>：普通 cron 提醒比维护一套 workflow 便宜得多。</li>
+</ul>
+<p>另外两个运维事实：</p>
+<ul>
+<li><code>schedule</code> 的 cron 是 <strong>UTC</strong>，且<strong>仓库 60 天无活动会被自动禁用</strong>（会发邮件通知）；</li>
+<li>公开仓的标准 runner 免费，私有仓按套餐分钟数计费，具体额度以 GitHub 官方 Billing 页为准。</li>
+</ul>
+
+    </div>
+
+    <nav class="post-nav" aria-label="上下篇导航">
+      
+        <a class="post-nav-card prev" href="/2026/12/25/pi-model-pricing-and-selection/">
+          <span class="post-nav-dir">← NEWER</span>
+          <span class="post-nav-title">Pi 模型选型：价格分层与按任务分配</span>
+        </a>
+      
+      
+        <a class="post-nav-card next" href="/2026/11/18/pi-subagent-boundaries-and-cost/">
+          <span class="post-nav-dir">OLDER →</span>
+          <span class="post-nav-title">Pi 子代理：工具边界、编排语义与成本控制</span>
+        </a>
+      
+    </nav>
+  </article>
+
+  <aside class="post-aside">
+    
+      <section class="panel aside-toc">
+        <div class="panel-head">
+          <h2>OUTLINE // 目录</h2>
+        </div>
+        <nav class="toc-list" aria-label="文章目录">
+          <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A7%82%E7%82%B9"><span class="toc-text">核心观点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BF%83%E6%99%BA%E6%A8%A1%E5%9E%8B"><span class="toc-text">心智模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E4%B8%AA%E5%86%B3%E5%AE%9A%E4%B8%80%E5%88%87%E7%9A%84%E6%9C%BA%E5%88%B6"><span class="toc-text">四个决定一切的机制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-GITHUB-TOKEN-%E5%92%8C%E2%80%9D%E4%B8%8D%E7%BA%A7%E8%81%94%E2%80%9D%E8%A7%84%E5%88%99"><span class="toc-text">1. GITHUB_TOKEN 和”不级联”规则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-permissions%EF%BC%9A%E9%BB%98%E8%AE%A4%E5%8F%AA%E6%9C%89-read"><span class="toc-text">2. permissions：默认只有 read</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-environment%EF%BC%9Asecret-%E7%9A%84%E5%91%BD%E5%90%8D%E7%A9%BA%E9%97%B4"><span class="toc-text">3. environment：secret 的命名空间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-workflow-call%EF%BC%9Aworkflow-%E4%B9%8B%E9%97%B4%E5%A4%8D%E7%94%A8"><span class="toc-text">4. workflow_call：workflow 之间复用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#gh-CLI%EF%BC%9A%E6%8A%8A%E5%AE%83%E5%BD%93%E6%88%90-API-%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="toc-text">gh CLI：把它当成 API 客户端</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AB%98%E9%A2%91%E6%8E%92%E9%94%99%E5%91%BD%E4%BB%A4"><span class="toc-text">高频排错命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%92%E9%94%99%E9%80%9F%E6%9F%A5%E8%A1%A8%EF%BC%88%E4%BB%8E%E7%97%87%E7%8A%B6%E5%88%B0%E5%91%BD%E4%BB%A4%EF%BC%89"><span class="toc-text">排错速查表（从症状到命令）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B%EF%BC%9A%E7%BB%99%E2%80%9D%E4%BA%A4%E6%98%93%E6%97%A5%E5%8E%86%E8%8A%82%E5%81%87%E6%97%A5%E8%A1%A8%E8%87%AA%E5%8A%A8%E6%A0%B8%E5%AF%B9%E2%80%9D%E6%8E%A5%E4%B8%8A-CI"><span class="toc-text">案例：给”交易日历节假日表自动核对”接上 CI</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E8%B8%A9%E8%BF%87%E7%9A%84%E4%BA%94%E4%B8%AA%E5%9D%91"><span class="toc-text">实战踩过的五个坑</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91-1%EF%BC%9Aubuntu-latest-%E4%BC%9A%E6%BC%82%E7%A7%BB%EF%BC%8C%E6%97%A7-Python-%E9%A6%96%E5%85%88%E8%A2%AB%E6%89%93%E6%AD%BB"><span class="toc-text">坑 1：ubuntu-latest 会漂移，旧 Python 首先被打死</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91-2%EF%BC%9Apersist-credentials-false-%E8%AE%A9-git-push-%E7%9B%B4%E6%8E%A5%E5%A4%B1%E8%B4%A5"><span class="toc-text">坑 2：persist-credentials: false 让 git push 直接失败</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91-3%EF%BC%9AGITHUB-TOKEN-%E6%8E%A8%E7%9A%84%E6%8F%90%E4%BA%A4%E4%B8%8D%E8%A7%A6%E5%8F%91%E4%B8%8B%E6%B8%B8"><span class="toc-text">坑 3：GITHUB_TOKEN 推的提交不触发下游</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91-4%EF%BC%9A%E8%B7%A8%E4%BB%93%E5%BA%93%E5%A5%91%E7%BA%A6%E2%80%94%E2%80%94%E4%B8%8B%E6%B8%B8%E6%A0%A1%E9%AA%8C%E5%99%A8%E6%AF%94%E4%BD%A0%E6%83%B3%E7%9A%84%E4%B8%A5%E6%A0%BC"><span class="toc-text">坑 4：跨仓库契约——下游校验器比你想的严格</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91-5%EF%BC%9A%E8%87%AA%E5%8A%A8%E6%8F%90%E4%BA%A4%E7%9A%84%E9%A2%91%E7%8E%87%E7%AD%89%E4%BA%8E%E6%89%93%E6%89%B0%E9%A2%91%E7%8E%87"><span class="toc-text">坑 5：自动提交的频率等于打扰频率</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E4%B8%8D%E8%A6%81%E7%94%A8-Actions"><span class="toc-text">什么时候不要用 Actions</span></a></li></ol>
+        </nav>
+      </section>
+    
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="cyan">META // 信息</h2>
+      </div>
+      <div class="aside-kv">
+        <div class="aside-kv-row"><span>作者</span><b>Euclid Jie</b></div>
+        <div class="aside-kv-row"><span>发布</span><b>2026-12-09</b></div>
+        <div class="aside-kv-row"><span>字数</span><b>2948</b></div>
+        <div class="aside-kv-row"><span>阅读</span><b>~8 min</b></div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <a class="btn" href="/">← 首页</a>
+        <a class="btn" href="/archives/">归档</a>
+      </div>
+    </section>
+  </aside>
+</div>
+
+    </main>
+    
+<footer class="tui-footer">
+  <span class="ok">● ONLINE</span>
+  <span class="sep">|</span>
+  <span class="path">~/2026/12/09/github-actions-and-gh-cli-handbook/</span>
+  
+    <span class="sep">|</span>
+    <span>READ <span class="prog" id="read-progress">0%</span></span>
+  
+  <span class="right">
+    <span class="hide-sm">© 2023–2026 Euclid Jie</span>
+    
+      <a href="mailto:ouweijie123@outlook.com" class="hide-sm">Email</a>
+    
+    <button type="button" class="tui-top-btn" id="tui-top-btn">↑ TOP</button>
+  </span>
+</footer>
+
+  </div>
+  <script src="/js/paper-tui.js"></script>
+</body>
+</html>

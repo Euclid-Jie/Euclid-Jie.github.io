@@ -1,0 +1,65 @@
+<%
+  var posts = page.posts ? page.posts.sort('date', -1).toArray() : [];
+  var heading = '归档';
+  var cmd = 'ls -lt archives/';
+  var badgeText = posts.length + ' 篇';
+  if (is_category()) {
+    heading = '分类 · ' + page.category;
+    cmd = 'grep -l "category: ' + page.category + '" posts/*.md';
+  } else if (is_tag()) {
+    heading = '标签 · #' + page.tag;
+    cmd = 'grep -l "tag: ' + page.tag + '" posts/*.md';
+  }
+
+  var byYear = {};
+  var years = [];
+  posts.forEach(function (p) {
+    var y = date(p.date, 'YYYY');
+    if (!byYear[y]) {
+      byYear[y] = [];
+      years.push(y);
+    }
+    byYear[y].push(p);
+  });
+%>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-cmd"><span class="prompt"><%= theme.hero_prompt || 'euclid@blog' %></span>:~$ <%= cmd %></div>
+    <h1 class="hero-title"><%= heading %></h1>
+    <div class="hero-sub">共收录 <strong><%= posts.length %></strong> 篇文章，按年份分组排列。</div>
+  </div>
+  <div class="hero-tags">
+    <% years.forEach(function (y) { %>
+      <a class="pill" href="#year-<%= y %>"><%= y %> · <%= byYear[y].length %></a>
+    <% }); %>
+  </div>
+</section>
+
+<% years.forEach(function (y) { %>
+<section class="panel" id="year-<%= y %>">
+  <div class="panel-head">
+    <h2><%= y %> // ARCHIVE</h2>
+    <div class="head-meta"><%= byYear[y].length %> 篇</div>
+  </div>
+  <ul class="archive-list">
+    <% byYear[y].forEach(function (post) {
+      var postCats = post.categories ? post.categories.toArray() : [];
+      var postTags = post.tags ? post.tags.toArray() : [];
+    %>
+    <li class="archive-item">
+      <span class="archive-date"><%= date(post.date, 'MM-DD') %></span>
+      <a class="archive-title" href="<%- url_for(post.path) %>"><%= post.title %></a>
+      <span class="archive-right">
+        <% if (postCats.length) { %>
+          <a class="pill <%= cat_color(postCats[0].name) %>" href="<%- url_for(postCats[0].path) %>"><%= postCats[0].name %></a>
+        <% } %>
+        <% postTags.slice(0, 3).forEach(function (t) { %>
+          <a class="mini-tag" href="<%- url_for(t.path) %>">#<%= t.name %></a>
+        <% }); %>
+      </span>
+    </li>
+    <% }); %>
+  </ul>
+</section>
+<% }); %>

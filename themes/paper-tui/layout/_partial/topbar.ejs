@@ -1,0 +1,23 @@
+<header class="topbar">
+  <a class="brand" href="<%- url_for('/') %>">
+    <span class="brand-mark"><%= theme.brand_mark || 'BLOG' %></span>
+    <span class="brand-text"><%= theme.brand_text || config.title %></span>
+    <% if (theme.brand_sub) { %>
+      <span class="brand-sub"><%= theme.brand_sub %></span>
+    <% } %>
+  </a>
+  <nav class="top-nav" aria-label="主导航">
+    <% (theme.nav || []).forEach(function (item) {
+      var active = false;
+      if (item.match === 'home' && is_home()) active = true;
+      if (item.match === 'archive' && (is_archive() || is_category())) active = true;
+      if (item.match === 'tags' && (is_tag() || page.layout === 'tags')) active = true;
+      if (item.match === 'about' && is_page() && page.path && page.path.indexOf('about/') === 0) active = true;
+    %>
+      <a class="btn<%= active ? ' active' : '' %>" href="<%- url_for(item.url) %>"><%= item.label %></a>
+    <% }); %>
+    <% if (theme.links && theme.links.github) { %>
+      <a class="btn" href="<%- theme.links.github %>" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <% } %>
+  </nav>
+</header>

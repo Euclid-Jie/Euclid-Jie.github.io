@@ -1,0 +1,11 @@
+<section class="hero" style="border-left-color: var(--red);">
+  <div class="hero-left">
+    <div class="hero-cmd"><span class="prompt"><%= theme.hero_prompt || 'euclid@blog' %></span>:~$ open requested-page</div>
+    <h1 class="hero-title">404 // ENOENT: Page Not Found</h1>
+    <div class="hero-sub">请求的页面不存在，可能已移动或删除。</div>
+  </div>
+  <div class="hero-tags">
+    <a class="btn primary" href="<%- url_for('/') %>">返回首页</a>
+    <a class="btn" href="<%- url_for('/archives/') %>">浏览归档</a>
+  </div>
+</section>

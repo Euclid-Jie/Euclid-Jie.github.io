@@ -1,0 +1,30 @@
+# Paper TUI Theme Configuration
+brand_mark: EUCLID
+brand_text: "blog:// euclid-jie"
+brand_sub: "notes · tools · engineering"
+
+hero_prompt: "euclid@blog"
+hero_cmd: "ls -lt posts/ --format=tui"
+hero_sub: "记录 AI Agent 工作流、工程排错手册、Python 与数据工具实践。"
+
+nav:
+  - label: 首页
+    url: /
+    match: home
+  - label: 归档
+    url: /archives/
+    match: archive
+  - label: 标签
+    url: /tags/
+    match: tags
+  - label: 关于
+    url: /about/
+    match: about
+
+links:
+  github: https://github.com/Euclid-Jie
+  email: mailto:ouweijie123@outlook.com
+
+copyright_start: 2023
+
+mathjax_cdn: https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js

@@ -4,8 +4,9 @@ tags:
   - github
   - python
 categories:
-  - null
+  - tutorials
 date: 2023-12-25 22:51:26
+mathjax: true
 ---
 最近在琢磨定时执行任务，实现对微博热搜榜单的抓取，并实现存档。
 

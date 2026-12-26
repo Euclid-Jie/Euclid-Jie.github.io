@@ -1,0 +1,31 @@
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6feb">
+  <%
+    var pageTitle = config.title;
+    if (is_post() || is_page()) {
+      pageTitle = (page.title ? page.title + ' · ' : '') + config.title;
+    } else if (is_archive()) {
+      pageTitle = '归档' + (page.year ? ' ' + page.year : '') + ' · ' + config.title;
+    } else if (is_category()) {
+      pageTitle = '分类: ' + page.category + ' · ' + config.title;
+    } else if (is_tag()) {
+      pageTitle = '标签: #' + page.tag + ' · ' + config.title;
+    }
+  %>
+  <title><%= pageTitle %></title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231f6feb'/%3E%3Ctext x='50' y='67' font-family='monospace' font-size='44' font-weight='700' fill='%23fff' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="<%- url_for('/css/paper-tui.css') %>">
+  <% if (page.mathjax) { %>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script defer src="<%- theme.mathjax_cdn %>"></script>
+  <% } %>
+</head>

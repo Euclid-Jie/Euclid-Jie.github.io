@@ -1,417 +1,514 @@
 <!DOCTYPE html>
-<html lang=en>
+<html lang="zh-CN">
 <head>
-    <!-- so meta -->
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="HandheldFriendly" content="True">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
-    <meta property="og:type" content="website">
-<meta property="og:title" content="Euclid Jie&#39;s Blog">
-<meta property="og:url" content="https://euclid-jie.github.io/index.html">
-<meta property="og:site_name" content="Euclid Jie&#39;s Blog">
-<meta property="og:locale" content="en_US">
-<meta property="article:author" content="Euclid Jie">
-<meta name="twitter:card" content="summary">
-    
-    
-      
-        
-          
-            <link rel="shortcut icon" href="https://www.gravatar.com/avatar/cea783e2485ab0708fb920ef9ca7faae?s=48">
-          
-        
-      
-      
-        
-          
-            <link rel="icon" type="image/png" href="https://www.gravatar.com/avatar/cea783e2485ab0708fb920ef9ca7faae?s=192" sizes="192x192">
-          
-        
-      
-      
-        
-          
-            <link rel="apple-touch-icon" sizes="180x180" href="https://www.gravatar.com/avatar/cea783e2485ab0708fb920ef9ca7faae?s=180">
-          
-        
-      
-    
-    <!-- title -->
-    <title>Euclid Jie&#39;s Blog</title>
-    <!-- async scripts -->
-    <!-- Google Analytics -->
-
-
-    <!-- Umami Analytics -->
-
-
-    <!-- styles -->
-    
-<link rel="stylesheet" href="/css/style.css">
-
-    <!-- persian styles -->
-    
-    <!-- rss -->
-    
-    
-	<!-- mathjax -->
-	
-		<script type="text/x-mathjax-config">
-		  MathJax.Hub.Config({
-			tex2jax: {
-			  skipTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
-			  inlineMath: [['$','$']]
-			}
-		  });
-		</script>
-		<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML' async></script>
-	
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6feb">
+  
+  <title>Euclid Jie&#39;s Blog</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231f6feb'/%3E%3Ctext x='50' y='67' font-family='monospace' font-size='44' font-weight='700' fill='%23fff' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/paper-tui.css">
+  
 <meta name="generator" content="Hexo 7.3.0"></head>
 
-<body class="max-width mx-auto px3 ltr">
+<body>
+  <div class="app">
+    <header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">EUCLID</span>
+    <span class="brand-text">blog:// euclid-jie</span>
     
-    <div class="content index py4 h-card">
-        
-          <header id="header">
-  <a class="u-url u-uid" href="/">
-  
+      <span class="brand-sub">notes · tools · engineering</span>
     
-      <img id="logo" alt class="u-logo" src="/images/logo_1.png" />
-    
-  
-    <div id="title">
-      <h1 class="p-name">Euclid Jie&#39;s Blog</h1>
-    </div>
   </a>
-  <div id="nav">
-    <ul>
-      <li class="icon">
-        <a href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-2x"></i></a>
-      </li>
-      <!--
-     --><li><a href="/">Home</a></li><!--
-   --><!--
-     --><li><a href="/about/">About</a></li><!--
-   --><!--
-     --><li><a href="/archives/">Writing</a></li><!--
-   --><!--
-     --><li><a target="_blank" rel="noopener" href="http://github.com/Euclid-Jie">Projects</a></li><!--
-   -->
-    </ul>
-  </div>
+  <nav class="top-nav" aria-label="主导航">
+    
+      <a class="btn active" href="/">首页</a>
+    
+      <a class="btn" href="/archives/">归档</a>
+    
+      <a class="btn" href="/tags/">标签</a>
+    
+      <a class="btn" href="/about/">关于</a>
+    
+    
+      <a class="btn" href="https://github.com/Euclid-Jie" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    
+  </nav>
 </header>
 
-        
-        <section id="about" class="p-note">
-  
-  
-    <p>
-      Find me on
+    <main class="wrap">
       
-      
-      
-        
-        
-          <a class="icon u-url" target="_blank" rel="noopener me" href="http://github.com/Euclid-Jie" aria-label="github" title="github">
-            <i class="fa-brands fa-github"></i><!--
-      ---></a><!--
-    ---><!--
-    ---> and 
-        
-      
-        
-        
-          <a class="icon u-email" target="_blank" rel="noopener" href="ouweijie123@outlook.com;" aria-label="mail" title="mail">
-            <i class="fa-solid fa-envelope"></i><!--
-      ---></a>
-        <!--
-    --->.
-        
-      
-    </p>
-  
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-cmd">
+      <span class="prompt">euclid@blog</span>:~$ ls -lt posts/ --format=tui
+    </div>
+    <h1 class="hero-title">Euclid Jie&#39;s Blog</h1>
+    <div class="hero-sub">记录 AI Agent 工作流、工程排错手册、Python 与数据工具实践。</div>
+  </div>
+  <div class="hero-tags">
+    
+      <a class="pill cyan" href="/categories/tools/">tools · 5</a>
+    
+      <a class="pill green" href="/categories/tutorials/">tutorials · 5</a>
+    
+      <a class="pill purple" href="/categories/Statistics/">Statistics · 1</a>
+    
+    
+      <a class="pill muted" href="mailto:ouweijie123@outlook.com">Email</a>
+    
+  </div>
 </section>
 
-<section id="writing">
-  <span class="h1"><a href="/archives/">Writing</a></span>
+<section class="grid-4" aria-label="站点概览">
+  <div class="kpi">
+    <div class="kpi-label"><span>ARTICLES</span><span class="pill green">PUBLISHED</span></div>
+    <div class="kpi-val blue">13</div>
+    <div class="kpi-sub">最近更新 2026-12-25</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><span>THIS YEAR</span><span class="pill cyan">2026</span></div>
+    <div class="kpi-val cyan">6</div>
+    <div class="kpi-sub">写作跨度 2023–2026</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><span>CATEGORIES</span><span class="pill purple">INDEX</span></div>
+    <div class="kpi-val purple">3</div>
+    <div class="kpi-sub">tools / tutorials / Statistics</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><span>TOPICS &amp; TAGS</span><span class="pill amber">TOP</span></div>
+    <div class="kpi-val amber">24</div>
+    <div class="kpi-sub">高频：#python #pi #agent</div>
+  </div>
+</section>
+
+<section class="panel" id="posts">
+  <div class="panel-head">
+    <h2>ARTICLES // 文章目录</h2>
+    <div class="head-meta">
+      <span id="post-visible-count">13 / 13 篇</span>
+      <span>· 按发布时间倒序</span>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <input type="search" id="post-search" class="search-in" placeholder="搜索标题 / 标签 / 分类..." autocomplete="off">
+      <span class="search-kbd">/</span>
+    </div>
+    <div class="legend" role="group" aria-label="按分类筛选">
+      <button type="button" class="lg" data-cat-filter="all" aria-pressed="true">全部 (13)</button>
+      
+        <button type="button" class="lg" data-cat-filter="tools" aria-pressed="false">tools (5)</button>
+      
+        <button type="button" class="lg" data-cat-filter="tutorials" aria-pressed="false">tutorials (5)</button>
+      
+        <button type="button" class="lg" data-cat-filter="Statistics" aria-pressed="false">Statistics (1)</button>
+      
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="post-table">
+      <thead>
+        <tr>
+          <th class="col-date">DATE</th>
+          <th>TITLE &amp; TAGS</th>
+          <th class="col-cat">CATEGORY</th>
+          <th class="col-meta">READ</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr data-post-row data-cat="tools" data-search="Pi 模型选型：价格分层与按任务分配 tools pi agent 模型选型 成本控制">
+          <td class="col-date">2026-12-25</td>
+          <td>
+            <a class="post-link" href="/2026/12/25/pi-model-pricing-and-selection/">Pi 模型选型：价格分层与按任务分配</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/pi/">#pi</a>
+                
+                  <a class="mini-tag" href="/tags/agent/">#agent</a>
+                
+                  <a class="mini-tag" href="/tags/%E6%A8%A1%E5%9E%8B%E9%80%89%E5%9E%8B/">#模型选型</a>
+                
+                  <a class="mini-tag" href="/tags/%E6%88%90%E6%9C%AC%E6%8E%A7%E5%88%B6/">#成本控制</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill cyan" href="/categories/tools/">tools</a>
+            
+          </td>
+          <td class="col-meta">8 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="tutorials" data-search="GitHub Actions 与 gh CLI 实战手册 tutorials github-actions gh-cli ci-cd cron">
+          <td class="col-date">2026-12-09</td>
+          <td>
+            <a class="post-link" href="/2026/12/09/github-actions-and-gh-cli-handbook/">GitHub Actions 与 gh CLI 实战手册</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/github-actions/">#github-actions</a>
+                
+                  <a class="mini-tag" href="/tags/gh-cli/">#gh-cli</a>
+                
+                  <a class="mini-tag" href="/tags/ci-cd/">#ci-cd</a>
+                
+                  <a class="mini-tag" href="/tags/cron/">#cron</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill green" href="/categories/tutorials/">tutorials</a>
+            
+          </td>
+          <td class="col-meta">8 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="tools" data-search="Pi 子代理：工具边界、编排语义与成本控制 tools pi agent 成本控制 subagent">
+          <td class="col-date">2026-11-18</td>
+          <td>
+            <a class="post-link" href="/2026/11/18/pi-subagent-boundaries-and-cost/">Pi 子代理：工具边界、编排语义与成本控制</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/pi/">#pi</a>
+                
+                  <a class="mini-tag" href="/tags/agent/">#agent</a>
+                
+                  <a class="mini-tag" href="/tags/%E6%88%90%E6%9C%AC%E6%8E%A7%E5%88%B6/">#成本控制</a>
+                
+                  <a class="mini-tag" href="/tags/subagent/">#subagent</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill cyan" href="/categories/tools/">tools</a>
+            
+          </td>
+          <td class="col-meta">7 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="tutorials" data-search="Python 调用 Wind Excel 插件（COM） tutorials python wind excel com 行情">
+          <td class="col-date">2026-10-09</td>
+          <td>
+            <a class="post-link" href="/2026/10/09/python-wind-excel-com/">Python 调用 Wind Excel 插件（COM）</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/python/">#python</a>
+                
+                  <a class="mini-tag" href="/tags/wind/">#wind</a>
+                
+                  <a class="mini-tag" href="/tags/excel/">#excel</a>
+                
+                  <a class="mini-tag" href="/tags/com/">#com</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill green" href="/categories/tutorials/">tutorials</a>
+            
+          </td>
+          <td class="col-meta">3 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="tools" data-search="为什么我选择pi tools AI辅助写作 pi agent">
+          <td class="col-date">2026-09-28</td>
+          <td>
+            <a class="post-link" href="/2026/09/28/%E4%B8%BA%E4%BB%80%E4%B9%88%E6%88%91%E9%80%89%E6%8B%A9pi/">为什么我选择pi</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/AI%E8%BE%85%E5%8A%A9%E5%86%99%E4%BD%9C/">#AI辅助写作</a>
+                
+                  <a class="mini-tag" href="/tags/pi/">#pi</a>
+                
+                  <a class="mini-tag" href="/tags/agent/">#agent</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill cyan" href="/categories/tools/">tools</a>
+            
+          </td>
+          <td class="col-meta">5 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="tutorials" data-search="用 frp + SSH 远程访问内网 Windows 主机 tutorials frp ssh windows AI辅助写作">
+          <td class="col-date">2026-09-28</td>
+          <td>
+            <a class="post-link" href="/2026/09/28/frp-ssh-tunnel-windows/">用 frp + SSH 远程访问内网 Windows 主机</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/frp/">#frp</a>
+                
+                  <a class="mini-tag" href="/tags/ssh/">#ssh</a>
+                
+                  <a class="mini-tag" href="/tags/windows/">#windows</a>
+                
+                  <a class="mini-tag" href="/tags/AI%E8%BE%85%E5%8A%A9%E5%86%99%E4%BD%9C/">#AI辅助写作</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill green" href="/categories/tutorials/">tutorials</a>
+            
+          </td>
+          <td class="col-meta">4 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="tools" data-search="使用云数据库 tools SQL">
+          <td class="col-date">2025-06-15</td>
+          <td>
+            <a class="post-link" href="/2025/06/15/%E4%BD%BF%E7%94%A8%E4%BA%91%E6%95%B0%E6%8D%AE%E5%BA%93/">使用云数据库</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/SQL/">#SQL</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill cyan" href="/categories/tools/">tools</a>
+            
+          </td>
+          <td class="col-meta">1 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="tutorials" data-search="python venv and pyinstaller tutorials python">
+          <td class="col-date">2024-08-01</td>
+          <td>
+            <a class="post-link" href="/2024/08/01/python-venv-and-pyinstaller/">python venv and pyinstaller</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/python/">#python</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill green" href="/categories/tutorials/">tutorials</a>
+            
+          </td>
+          <td class="col-meta">6 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="tools" data-search="OneDrive tools tools">
+          <td class="col-date">2024-01-17</td>
+          <td>
+            <a class="post-link" href="/2024/01/17/OneDrive/">OneDrive</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/tools/">#tools</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill cyan" href="/categories/tools/">tools</a>
+            
+          </td>
+          <td class="col-meta">2 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="tutorials" data-search="Useful GitHub Action tutorials python github">
+          <td class="col-date">2023-12-25</td>
+          <td>
+            <a class="post-link" href="/2023/12/25/Useful-GitHub-Action/">Useful GitHub Action</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/python/">#python</a>
+                
+                  <a class="mini-tag" href="/tags/github/">#github</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill green" href="/categories/tutorials/">tutorials</a>
+            
+          </td>
+          <td class="col-meta">2 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="Statistics" data-search="PCA impl with python Statistics python">
+          <td class="col-date">2023-12-22</td>
+          <td>
+            <a class="post-link" href="/2023/12/22/PCA-impl-with-python/">PCA impl with python</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/python/">#python</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <a class="pill purple" href="/categories/Statistics/">Statistics</a>
+            
+          </td>
+          <td class="col-meta">2 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="" data-search="Tensor&#39;s Grad  python torch">
+          <td class="col-date">2023-12-21</td>
+          <td>
+            <a class="post-link" href="/2023/12/21/Tensor-s-Grad/">Tensor&#39;s Grad</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/python/">#python</a>
+                
+                  <a class="mini-tag" href="/tags/torch/">#torch</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <span class="pill muted">notes</span>
+            
+          </td>
+          <td class="col-meta">2 min</td>
+        </tr>
+        
+        <tr data-post-row data-cat="" data-search="hexo blog 实现  node hexo">
+          <td class="col-date">2023-10-15</td>
+          <td>
+            <a class="post-link" href="/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/">hexo blog 实现</a>
+            
+              <span class="row-tags">
+                
+                  <a class="mini-tag" href="/tags/node/">#node</a>
+                
+                  <a class="mini-tag" href="/tags/hexo/">#hexo</a>
+                
+              </span>
+            
+          </td>
+          <td class="col-cat">
+            
+              <span class="pill muted">notes</span>
+            
+          </td>
+          <td class="col-meta">5 min</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    <div id="post-empty-state" class="empty-state" hidden>没有匹配的文章，换个关键词或清空筛选试试。</div>
+  </div>
+</section>
+
+
+<section class="panel" id="topics">
+  <div class="panel-head">
+    <h2 class="cyan">TOPICS // 标签索引</h2>
+    <div class="head-meta"><a href="/tags/">查看全部标签 →</a></div>
+  </div>
+  <div class="chips">
+    
+      <a class="chip" href="/tags/python/"><span>#python</span><b>5</b></a>
+    
+      <a class="chip" href="/tags/pi/"><span>#pi</span><b>3</b></a>
+    
+      <a class="chip" href="/tags/agent/"><span>#agent</span><b>3</b></a>
+    
+      <a class="chip" href="/tags/AI%E8%BE%85%E5%8A%A9%E5%86%99%E4%BD%9C/"><span>#AI辅助写作</span><b>2</b></a>
+    
+      <a class="chip" href="/tags/%E6%88%90%E6%9C%AC%E6%8E%A7%E5%88%B6/"><span>#成本控制</span><b>2</b></a>
+    
+      <a class="chip" href="/tags/tools/"><span>#tools</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/github/"><span>#github</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/github-actions/"><span>#github-actions</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/gh-cli/"><span>#gh-cli</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/ci-cd/"><span>#ci-cd</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/cron/"><span>#cron</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/frp/"><span>#frp</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/ssh/"><span>#ssh</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/windows/"><span>#windows</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/torch/"><span>#torch</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/node/"><span>#node</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/hexo/"><span>#hexo</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/%E6%A8%A1%E5%9E%8B%E9%80%89%E5%9E%8B/"><span>#模型选型</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/wind/"><span>#wind</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/excel/"><span>#excel</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/com/"><span>#com</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/%E8%A1%8C%E6%83%85/"><span>#行情</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/SQL/"><span>#SQL</span><b>1</b></a>
+    
+      <a class="chip" href="/tags/subagent/"><span>#subagent</span><b>1</b></a>
+    
+  </div>
+</section>
+
+
+    </main>
+    
+<footer class="tui-footer">
+  <span class="ok">● ONLINE</span>
+  <span class="sep">|</span>
+  <span class="path">~/</span>
   
-  <span class="h2">Topics</span>
-  <span class="widget tagcloud">
-    <a href="/tags/AI%E8%BE%85%E5%8A%A9%E5%86%99%E4%BD%9C/" style="font-size: 15px;">AI辅助写作</a> <a href="/tags/SQL/" style="font-size: 10px;">SQL</a> <a href="/tags/agent/" style="font-size: 10px;">agent</a> <a href="/tags/demo/" style="font-size: 10px;">demo</a> <a href="/tags/frp/" style="font-size: 10px;">frp</a> <a href="/tags/github/" style="font-size: 10px;">github</a> <a href="/tags/hexo/" style="font-size: 10px;">hexo</a> <a href="/tags/node/" style="font-size: 10px;">node</a> <a href="/tags/pi/" style="font-size: 10px;">pi</a> <a href="/tags/python/" style="font-size: 20px;">python</a> <a href="/tags/ssh/" style="font-size: 10px;">ssh</a> <a href="/tags/tools/" style="font-size: 10px;">tools</a> <a href="/tags/torch/" style="font-size: 10px;">torch</a> <a href="/tags/windows/" style="font-size: 10px;">windows</a>
+    <span class="sep hide-sm">|</span>
+    <span class="hide-sm">13 posts · 24 tags</span>
+  
+  <span class="right">
+    <span class="hide-sm">© 2023–2026 Euclid Jie</span>
+    
+      <a href="mailto:ouweijie123@outlook.com" class="hide-sm">Email</a>
+    
+    <button type="button" class="tui-top-btn" id="tui-top-btn">↑ TOP</button>
   </span>
-  <span class="h2">Most recent</span>
-  
-  <ul class="post-list">
-    
-    
-      
-    
-    
-      <li class="post-item">
-        
-    <div class="meta">
-      
-        
-          <time datetime="2026-09-28T04:04:56.000Z" class="dt-published" itemprop="datePublished">2026-09-28</time>
-        
-      
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2026/09/28/%E4%B8%BA%E4%BB%80%E4%B9%88%E6%88%91%E9%80%89%E6%8B%A9pi/">为什么我选择pi</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-      
-        
-          <time datetime="2026-09-28T02:45:00.000Z" class="dt-published" itemprop="datePublished">2026-09-28</time>
-        
-      
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2026/09/28/frp-ssh-tunnel-windows/">用 frp + SSH 远程访问内网 Windows 主机</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-      
-        
-          <time datetime="2025-06-15T07:40:59.000Z" class="dt-published" itemprop="datePublished">2025-06-15</time>
-        
-      
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2025/06/15/%E4%BD%BF%E7%94%A8%E4%BA%91%E6%95%B0%E6%8D%AE%E5%BA%93/">使用云数据库</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-      
-        
-          <time datetime="2024-08-01T11:34:36.000Z" class="dt-published" itemprop="datePublished">2024-08-01</time>
-        
-      
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2024/08/01/python-venv-and-pyinstaller/">python venv and pyinstaller</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-      
-        
-          <time datetime="2024-01-17T15:41:27.000Z" class="dt-published" itemprop="datePublished">2024-01-17</time>
-        
-      
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2024/01/17/OneDrive/">OneDrive</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-      
-        
-          <time datetime="2023-12-25T14:51:26.000Z" class="dt-published" itemprop="datePublished">2023-12-25</time>
-        
-      
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2023/12/25/Useful-GitHub-Action/">Useful GitHub Action</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-      
-        
-          <time datetime="2023-12-22T14:33:06.000Z" class="dt-published" itemprop="datePublished">2023-12-22</time>
-        
-      
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2023/12/22/PCA-impl-with-python/">PCA impl with python</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-      
-        
-          <time datetime="2023-12-21T15:14:34.000Z" class="dt-published" itemprop="datePublished">2023-12-21</time>
-        
-      
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2023/12/21/Tensor-s-Grad/">Tensor&#39;s Grad</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-      
-        
-          <time datetime="2023-10-26T13:17:10.000Z" class="dt-published" itemprop="datePublished">2023-10-26</time>
-        
-      
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2023/10/26/demo-markdown-format-test/">demo_markdown_format_test</a>
-    
-
-
-</span>
-      </li>
-    
-      <li class="post-item">
-        
-    <div class="meta">
-      
-        
-          <time datetime="2023-10-15T14:08:30.000Z" class="dt-published" itemprop="datePublished">2023-10-15</time>
-        
-      
-    </div>
-
-
-        <span>
-    
-        <a class="" href="/2023/10/15/hexo-blog-%E5%AE%9E%E7%8E%B0/">hexo blog 实现</a>
-    
-
-
-</span>
-      </li>
-    
-  </ul>
-  
-    
-
-  
-</section>
-
-
-
-        
-        <footer id="footer">
-  <div class="footer-left">
-    Copyright &copy;
-    
-    
-    2023-2026
-    Euclid Jie
-  </div>
-  <div class="footer-right">
-    <nav>
-      <ul>
-        <!--
-       --><li><a href="/">Home</a></li><!--
-     --><!--
-       --><li><a href="/about/">About</a></li><!--
-     --><!--
-       --><li><a href="/archives/">Writing</a></li><!--
-     --><!--
-       --><li><a target="_blank" rel="noopener" href="http://github.com/Euclid-Jie">Projects</a></li><!--
-     -->
-      </ul>
-    </nav>
-  </div>
 </footer>
 
-    </div>
-    <!-- styles -->
-
-
-
-  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
-
-
-    <!-- jquery -->
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
-
-
-
-
-<!-- clipboard -->
-
-
-<script src="/js/main.js"></script>
-
-<!-- search -->
-
-<!-- Baidu Analytics -->
-
-<!-- Cloudflare Analytics -->
-
-<!-- Disqus Comments -->
-
-<!-- utterances Comments -->
-
+  </div>
+  <script src="/js/paper-tui.js"></script>
 </body>
 </html>
