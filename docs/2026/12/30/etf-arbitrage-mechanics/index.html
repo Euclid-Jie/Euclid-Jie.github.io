@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6feb">
+  
+  <title>ETF 套利实操机制：折溢价、期现基差、PCF 与日内 T0 · Euclid Jie&#39;s Blog</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231f6feb'/%3E%3Ctext x='50' y='67' font-family='monospace' font-size='44' font-weight='700' fill='%23fff' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/paper-tui.css">
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">EUCLID</span>
+    <span class="brand-text">blog:// euclid-jie</span>
+    
+      <span class="brand-sub">notes · tools · engineering</span>
+    
+  </a>
+  <nav class="top-nav" aria-label="主导航">
+    
+      <a class="btn" href="/">首页</a>
+    
+      <a class="btn" href="/archives/">归档</a>
+    
+      <a class="btn" href="/tags/">标签</a>
+    
+      <a class="btn" href="/about/">关于</a>
+    
+    
+      <a class="btn" href="https://github.com/Euclid-Jie" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    
+  </nav>
+</header>
+
+    <main class="wrap">
+      
+
+<div class="post-grid">
+  <article class="panel" itemscope itemtype="http://schema.org/BlogPosting">
+    <header class="post-header">
+      <div class="hero-cmd">
+        <span class="prompt">euclid@blog</span>:~/posts$ cat 2026/12/30/etf-arbitrage-mechanics.md
+      </div>
+      <h1 class="post-title" itemprop="headline">ETF 套利实操机制：折溢价、期现基差、PCF 与日内 T0</h1>
+      <div class="post-meta-bar">
+        <span class="post-meta-item">DATE <strong>2026-12-30</strong></span>
+        <span class="post-meta-item">WORDS <strong>3095</strong></span>
+        <span class="post-meta-item">EST <strong>~8 min</strong></span>
+        
+          <a class="pill muted" href="/categories/finance/">finance</a>
+        
+        
+          <a class="mini-tag" href="/tags/etf/">#etf</a>
+        
+          <a class="mini-tag" href="/tags/arbitrage/">#arbitrage</a>
+        
+          <a class="mini-tag" href="/tags/quant/">#quant</a>
+        
+          <a class="mini-tag" href="/tags/trading/">#trading</a>
+        
+      </div>
+    </header>
+
+    
+    <details class="mobile-toc">
+      <summary>▌ OUTLINE // 展开目录</summary>
+      <nav class="toc-list" aria-label="文章目录">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A7%82%E7%82%B9"><span class="toc-text">核心观点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BE%88%E5%A4%9A-ETF-%E5%A5%97%E5%88%A9%E4%BB%8D%E5%9C%A8%E6%89%8B%E5%B7%A5%E5%81%9A%EF%BC%9F"><span class="toc-text">一、为什么很多 ETF 套利仍在手工做？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81PCF%EF%BC%88%E7%94%B3%E8%B4%AD%E8%B5%8E%E5%9B%9E%E6%B8%85%E5%8D%95%EF%BC%89%E7%9A%84%E5%BA%95%E5%B1%82%E9%80%BB%E8%BE%91%E4%B8%8E%E6%97%B6%E7%82%B9"><span class="toc-text">二、PCF（申购赎回清单）的底层逻辑与时点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E6%8B%BF%E5%88%B0%EF%BC%9F"><span class="toc-text">1. 什么时候拿到？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-PCF-%E6%9C%80%E5%85%B3%E9%94%AE%E7%9A%84-4-%E4%B8%AA%E5%AD%97%E6%AE%B5"><span class="toc-text">2. PCF 最关键的 4 个字段</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%8D%95%E5%81%9A%E5%A4%9A%E6%97%A5%E5%86%85-T0%EF%BC%9AETF-%E7%8B%AC%E6%9C%89%E7%9A%84%E2%80%9C%E5%8F%98%E7%9B%B8-T-0%E2%80%9D%E6%9C%BA%E5%88%B6"><span class="toc-text">三、单做多日内 T0：ETF 独有的“变相 T+0”机制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8D%95%E8%AF%81%E5%88%B8%E8%B4%A6%E6%88%B7%E5%8F%AA%E8%83%BD%E5%81%9A%E5%A4%9A%EF%BC%9F"><span class="toc-text">1. 为什么单证券账户只能做多？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%B8%A4%E6%9D%A1%E2%80%9C%E5%8F%98%E7%9B%B8-T-0%E2%80%9D%E8%B7%AF%E5%BE%84%E5%AF%B9%E6%AF%94%EF%BC%88%E5%85%B3%E9%94%AE%E7%9C%8B%E5%8D%B0%E8%8A%B1%E7%A8%8E%EF%BC%81%EF%BC%89"><span class="toc-text">2. 两条“变相 T+0”路径对比（关键看印花税！）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E8%B5%B0%E6%B3%95-B%EF%BC%88%E4%B9%B0%E7%AF%AE%E5%AD%90-%E2%86%92-%E7%94%B3%E8%B4%AD%E5%8D%96-ETF%EF%BC%89%E7%9A%84%E4%B8%A4%E5%A4%A7%E5%91%BD%E9%97%A8"><span class="toc-text">3. 走法 B（买篮子 → 申购卖 ETF）的两大命门</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%80%9F%E5%8A%A9%E8%82%A1%E6%8C%87%E6%9C%9F%E8%B4%A7%EF%BC%9A%E5%81%9A%E7%A9%BA%E8%B7%AF%E5%BE%84%E4%B8%8E%E6%9C%9F%E7%8E%B0%E5%9F%BA%E5%B7%AE%E5%A5%97%E5%88%A9"><span class="toc-text">四、借助股指期货：做空路径与期现基差套利</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%A6%82%E4%BD%95%E5%80%9F%E5%8A%A9%E8%82%A1%E6%8C%87%E6%9C%9F%E8%B4%A7%E5%AE%9E%E7%8E%B0%E2%80%9C%E5%81%9A%E7%A9%BA%E2%80%9D%EF%BC%9F"><span class="toc-text">1. 如何借助股指期货实现“做空”？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%9C%9F%E7%8E%B0%E5%A5%97%E5%88%A9%EF%BC%9A%E8%A6%81%E5%88%A4%E6%96%AD%E6%96%B9%E5%90%91%E5%90%97%EF%BC%9F"><span class="toc-text">2. 期现套利：要判断方向吗？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%AD%BB%E6%8B%BF%E5%88%B0%E4%BA%A4%E5%89%B2%E7%9A%84-3-%E4%B8%AA%E5%AE%9E%E6%88%98%E5%A4%A7%E5%9D%91"><span class="toc-text">3. 死拿到交割的 3 个实战大坑</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E4%BA%8B%E4%BB%B6%E5%A5%97%E5%88%A9%E4%B8%8E%E6%B6%A8%E8%B7%8C%E5%81%9C%E2%80%9C%E8%87%AA%E8%A1%A5%E4%BB%93%E5%AF%B9%E5%86%B2%E2%80%9D"><span class="toc-text">五、事件套利与涨跌停“自补仓对冲”</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%B8%B8%E8%A7%84%E4%BA%8B%E4%BB%B6%E5%A5%97%E5%88%A9%EF%BC%88%E5%A5%97%E5%81%9C%E7%89%8C-%E6%B6%A8%E5%81%9C%E8%82%A1%EF%BC%89"><span class="toc-text">1. 常规事件套利（套停牌&#x2F;涨停股）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E8%BF%9B%E9%98%B6%E7%8E%A9%E6%B3%95%EF%BC%9A%E4%B8%8D%E8%9E%8D%E5%88%B8%E6%94%BE%E7%A9%BA-%E2%80%9C%E6%AC%A1%E6%97%A5%E6%97%A9%E7%9B%98%E8%87%AA%E8%A1%A5%E4%BB%93%E5%AF%B9%E5%86%B2%E2%80%9D"><span class="toc-text">2. 进阶玩法：不融券放空 + “次日早盘自补仓对冲”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E7%9C%9F%E5%AE%9E%E5%87%80%E5%80%BC%E5%9B%9E%E6%92%A4-vs-%E5%A4%96%E9%83%A8%E4%BC%B0%E5%80%BC%E2%80%9C%E8%99%9A%E5%81%87%E5%9B%9E%E6%92%A4%E2%80%9D"><span class="toc-text">3. 真实净值回撤 vs 外部估值“虚假回撤”</span></a></li></ol></li></ol>
+      </nav>
+    </details>
+    
+
+    <div class="prose" itemprop="articleBody">
+      <h2 id="核心观点"><a href="#核心观点" class="headerlink" title="核心观点"></a>核心观点</h2><ul>
+<li><strong>ETF 套利并不是铁板一块</strong>：流动性极好的宽基瞬时无风险价差早已被高频机器和做市商吃光；当下大量仍由手工（或“人判方向 + 工具执行”）主导的，是<strong>延时套利、日内基差波段、事件套利与跨境非标机会</strong>。</li>
+<li><strong>PCF（申购赎回清单）是所有实操的地基</strong>：它是静态的“官方配料表”，盘前定规则（尤其是现金替代标志），盘中叠加实时股价算出真实底价（IOPV）与折溢价安全垫。</li>
+<li><strong>A 股普通股票型 ETF 场内买卖是 T+1，但走一级市场申赎通道是 T+0</strong>。其中<strong>“买一篮子股票 → 申购 → 卖 ETF”全程免印花税</strong>，但极度怕成分股涨停（现金替代风险）和双边流动性不足。</li>
+<li><strong>“盘后零方向敞口”不等于“盘后 100% 纯现金”</strong>：单证券账户只能先买后卖（单做多），配上股指期货后既能直接做空，也能在“多现货 + 空期货”对冲状态下高位撤现货、低位平期货或买回现货中性过夜。</li>
+</ul>
+<hr>
+<h2 id="一、为什么很多-ETF-套利仍在手工做？"><a href="#一、为什么很多-ETF-套利仍在手工做？" class="headerlink" title="一、为什么很多 ETF 套利仍在手工做？"></a>一、为什么很多 ETF 套利仍在手工做？</h2><p>先区分两类完全不同的战场：</p>
+<ul>
+<li><strong>机器的战场</strong>：主流宽基 ETF 毫秒级消失的 1~3bp 瞬时一二级市场价差，拼的是机房托管、极速柜台和手续费，几乎 100% 由程序化做市商和量化高频完成。</li>
+<li><strong>手工 &#x2F; 半手工的生态位</strong>：集中在<strong>非标、低频、事件驱动、带短周期主观择时</strong>的场景，核心原因有五点：<ol>
+<li><strong>窗口期够长，拼的不是毫秒</strong>：跨境高溢价、事件套利、日内波段持续几分钟到几天，核心壁垒是规则理解与盘感，而非速度。</li>
+<li><strong>非标规则多且常变动</strong>：跨境时差与休市错配、PCF 现金替代条款、临时限购额度调整，写全自动程序与异常处理的投入产出比低。</li>
+<li><strong>非结构化事件机器难定价</strong>：成分股停牌重组复牌有几个板、涨跌停开板情绪，需要人工结合基本面与盘口研判。</li>
+<li><strong>单笔容量小</strong>：部分高收益机会（如小额限购跨境套利、冷门标的折溢价）容量有限，大机构量化看不上。</li>
+<li><strong>极端行情下的风控容错</strong>：盘口薄或剧烈波动时，全自动扫单容易滑点失控甚至打穿盘口，人工结合一键篮子工具更灵活。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<h2 id="二、PCF（申购赎回清单）的底层逻辑与时点"><a href="#二、PCF（申购赎回清单）的底层逻辑与时点" class="headerlink" title="二、PCF（申购赎回清单）的底层逻辑与时点"></a>二、PCF（申购赎回清单）的底层逻辑与时点</h2><p><strong>PCF（Portfolio Composition File）</strong> 是基金公司每个交易日开盘前发布的“官方配料表”，用来精确规定 <strong>1 个最小申赎单位（如 90 万份、100 万份）</strong> 对应哪些股票、各多少股、以及零头现金怎么补，核心目的是保护存量持有人利益、隔离申赎冲击。</p>
+<h3 id="1-什么时候拿到？"><a href="#1-什么时候拿到？" class="headerlink" title="1. 什么时候拿到？"></a>1. 什么时候拿到？</h3><ul>
+<li><strong>T-1 日收盘后</strong>：基金公司完成清算生成 PCF，经托管行复核后报送交易所。</li>
+<li><strong>T 日 8:00 ~ 9:00（集合竞价前）</strong>：交易所、基金公司官网正式公布；专业交易端（QMT&#x2F;PTrade&#x2F;极速套利柜台）会在 8:30 左右自动拉取解析，导入实时 IOPV 计算引擎。</li>
+<li><strong>盘前必看（8:45 ~ 9:15）</strong>：重点扫有没有成分股变为“必须现金替代”、现金替代溢价比例、以及当天申赎上限。</li>
+</ul>
+<h3 id="2-PCF-最关键的-4-个字段"><a href="#2-PCF-最关键的-4-个字段" class="headerlink" title="2. PCF 最关键的 4 个字段"></a>2. PCF 最关键的 4 个字段</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+<th>实战关注点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>成分股列表与股数</strong></td>
+<td>明确 1 篮子对应每只股票的精确股数</td>
+<td>成分股越少（30~50 只），篮子执行滑点越可控</td>
+</tr>
+<tr>
+<td><strong>现金替代标志</strong></td>
+<td>决定缺股票时能不能拿钱顶</td>
+<td>区分禁止 &#x2F; 允许 &#x2F; 必须 &#x2F; 退补现金替代（套利核心）</td>
+</tr>
+<tr>
+<td><strong>预估现金差额</strong></td>
+<td>补齐股票取整与基金留存现金的零头</td>
+<td>账户需额外预留现金覆盖差额与溢价保证金</td>
+</tr>
+<tr>
+<td><strong>申购 &#x2F; 赎回上限</strong></td>
+<td>当天全市场最大可申赎份额</td>
+<td>跨境或热门 ETF 一旦缩紧上限，场内易出现高溢价</td>
+</tr>
+</tbody></table>
+<p>四类现金替代标志的含义：</p>
+<ul>
+<li><strong>禁止现金替代</strong>：必须交实物股票，少 1 股就无法申购。</li>
+<li><strong>允许现金替代</strong>：可交股票，也可交钱让基金公司代买（通常先冻结 10%~20% 溢价保证金，事后按实际成交价<strong>多退少补</strong>）。</li>
+<li><strong>必须现金替代</strong>：多见于停牌股，直接按基金公司给定的固定替代估值价算钱（停牌股事件套利入口）。</li>
+<li><strong>退补现金替代</strong>：常见于跨市场 ETF（如沪市 ETF 里的深市股票），由基金公司代买代卖、T+1&#x2F;T+2 多退少补。</li>
+</ul>
+<hr>
+<h2 id="三、单做多日内-T0：ETF-独有的“变相-T-0”机制"><a href="#三、单做多日内-T0：ETF-独有的“变相-T-0”机制" class="headerlink" title="三、单做多日内 T0：ETF 独有的“变相 T+0”机制"></a>三、单做多日内 T0：ETF 独有的“变相 T+0”机制</h2><h3 id="1-为什么单证券账户只能做多？"><a href="#1-为什么单证券账户只能做多？" class="headerlink" title="1. 为什么单证券账户只能做多？"></a>1. 为什么单证券账户只能做多？</h3><p>在无底仓、不融券（A 股融券券源稀缺且年化成本常达 6%~10%+）的前提下，仅凭一个证券账户里的现金开仓，<strong>第一步只能拿钱去“买”</strong>（买一篮子股票或买 ETF），无法空手先卖。因此净头寸必然是多头——涨了赚、跌了亏。</p>
+<h3 id="2-两条“变相-T-0”路径对比（关键看印花税！）"><a href="#2-两条“变相-T-0”路径对比（关键看印花税！）" class="headerlink" title="2. 两条“变相 T+0”路径对比（关键看印花税！）"></a>2. 两条“变相 T+0”路径对比（关键看印花税！）</h3><p>A 股普通股票型 ETF 场内买卖是 <strong>T+1</strong>，但<strong>一级市场申赎通道是 T+0</strong>。空仓做多日内 T0 主要有两条路径：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>走法 A：买 ETF → 等涨 → 赎回 → 卖一篮子股票</th>
+<th>走法 B：买一篮子股票 → 等涨 → 申购 → 卖 ETF</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>建仓速度</strong></td>
+<td>极快（只买 1 只 ETF，瞬间满仓）</td>
+<td>较慢（需一键买齐几十~几百只股票，考验盘口深度）</td>
+</tr>
+<tr>
+<td><strong>印花税成本</strong></td>
+<td><strong>收 0.05%（万 5）</strong>（卖出股票单边征收）</td>
+<td><strong>0 印花税</strong>（买股票免、申购免、卖 ETF 免）</td>
+</tr>
+<tr>
+<td><strong>附加收益</strong></td>
+<td>开仓吃折价；可顺带赎回留存涨停&#x2F;停牌股</td>
+<td>平仓时若情绪亢奋，可<strong>“涨幅 + 场内溢价”双吃</strong></td>
+</tr>
+<tr>
+<td><strong>主要痛点</strong></td>
+<td>硬税费 + 滑点合计约 0.08%~0.15%，对波动要求高</td>
+<td>怕建仓时成分股涨停买不进，以及小盘成分股扫单滑点</td>
+</tr>
+</tbody></table>
+<h3 id="3-走法-B（买篮子-→-申购卖-ETF）的两大命门"><a href="#3-走法-B（买篮子-→-申购卖-ETF）的两大命门" class="headerlink" title="3. 走法 B（买篮子 → 申购卖 ETF）的两大命门"></a>3. 走法 B（买篮子 → 申购卖 ETF）的两大命门</h3><ol>
+<li><strong>PCF 里的涨停股</strong>：<ul>
+<li>若买进 49 只后第 50 只龙头突然封涨停买不到：标的为<strong>禁止现金替代</strong>则直接无法申购，手里 49 只股票受 T+1 限制被迫锁仓过夜；标的为<strong>允许现金替代</strong>则会被冻结 10%~20% 保证金，且若次日继续连板，基金公司高位代买后由你补差价，可能倒亏。</li>
+</ul>
+</li>
+<li><strong>双边流动性</strong>：<ul>
+<li><strong>成分股流动性</strong>：冷门小盘成分股盘口极薄，一键市价扫单易把买价打高，吃光免印花税省下的成本。</li>
+<li><strong>ETF 自身流动性</strong>：申购出的 1 篮子 ETF（常在 50 万<del>360 万级别）砸出去时，若 ETF 日均成交额太小，会直接把场内溢价砸成折价。经验上 ETF 日均成交额最好是单篮子金额的 **30</del>50 倍以上**。</li>
+</ul>
+</li>
+<li><strong>优先选“单市场实物申赎”</strong>：纯沪或纯深 ETF（如上证50、科创50、创业板等）当天买、申赎、卖彻底闭环；带“退补现金替代”的跨市场 ETF 会在 T+1&#x2F;T+2 留下代买代卖的价格敞口尾巴。</li>
+</ol>
+<hr>
+<h2 id="四、借助股指期货：做空路径与期现基差套利"><a href="#四、借助股指期货：做空路径与期现基差套利" class="headerlink" title="四、借助股指期货：做空路径与期现基差套利"></a>四、借助股指期货：做空路径与期现基差套利</h2><h3 id="1-如何借助股指期货实现“做空”？"><a href="#1-如何借助股指期货实现“做空”？" class="headerlink" title="1. 如何借助股指期货实现“做空”？"></a>1. 如何借助股指期货实现“做空”？</h3><p>股指期货（IF &#x2F; IC &#x2F; IM）自带 <strong>T+0 双向交易</strong>，配上期货账户后有两种常见做空路径：</p>
+<ul>
+<li><strong>路径 1（直接空期货）</strong>：高位直接卖出开仓股指期货 → 跌下来低位买平期货（或低位买进折价现货锁利）。</li>
+<li><strong>路径 2（中性对冲底仓 + 高位撤现货）</strong>：平时持有 100% 对冲组合（多 ETF + 空股指期货，净敞口为 0）→ 高位卖掉现货、保留期货空单（瞬间变成纯空头）→ 低位直接平掉期货空单（收盘 100% 现金），或低位买回现货恢复 100% 对冲（中性过夜，次日变可卖老仓继续滚）。</li>
+</ul>
+<blockquote>
+<p><strong>概念辨析</strong>：机构风控说的<strong>“盘后零方向敞口”</strong>，约束的是收盘不能裸多或裸空赌次日大盘涨跌，并<strong>不等于</strong>“盘后必须 100% 纯现金、1 股都不能拿”。持有 100% 期货对冲后的中性底仓过夜，大盘涨跌盈亏互相抵消，只剩隔夜基差小幅波动。</p>
+</blockquote>
+<h3 id="2-期现套利：要判断方向吗？"><a href="#2-期现套利：要判断方向吗？" class="headerlink" title="2. 期现套利：要判断方向吗？"></a>2. 期现套利：要判断方向吗？</h3><ul>
+<li><strong>大盘涨跌方向</strong>：<strong>不需要判断</strong>（Delta 中性，多空等市值对冲）。</li>
+<li><strong>基差（升贴水）方向</strong>：分两种玩法：<ul>
+<li><strong>到期交割锁利派</strong>：连基差方向都不用猜，因为到期日基差必然归零，只需算账 <code>锁定升贴水 &gt; 手续费 + 滑点 + 资金/融券成本 + 预期分红</code>。</li>
+<li><strong>日内 &#x2F; 波段基差派</strong>：<strong>需要判断基差短期收敛或扩散方向</strong>，把日内基差走势当成股票分时图做高抛低吸（即使在常年贴水行情下也能做）。相比赌大盘，基差有“交割日归零”的地心引力兜底，本质是<strong>带安全垫的均值回归</strong>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="3-死拿到交割的-3-个实战大坑"><a href="#3-死拿到交割的-3-个实战大坑" class="headerlink" title="3. 死拿到交割的 3 个实战大坑"></a>3. 死拿到交割的 3 个实战大坑</h3><ol>
+<li><strong>中途浮亏（基差走扩）</strong>：比如升水 1% 建仓正向套利，中途情绪狂热升水冲到 3%，总账面会浮亏 2%（虽到期必修复，但考验心态与产品回撤红线）。</li>
+<li><strong>单边保证金强平风险（最致命）</strong>：大盘单边暴涨 20% 时，多 ETF 赚的 20% 在股票账户，空期货亏的 20% 在期货账户必须每日盯市真金白银补保；若备用金不足导致期货端被强平，套利腿断裂就会把锁定的利润变成实亏。</li>
+<li><strong>分红“假贴水”</strong>：每年 5~8 月成分股分红季，指数会自然除息回落，股指期货价格已提前扣除预期分红，必须计算<strong>剔除分红后的真实基差</strong>。</li>
+</ol>
+<hr>
+<h2 id="五、事件套利与涨跌停“自补仓对冲”"><a href="#五、事件套利与涨跌停“自补仓对冲”" class="headerlink" title="五、事件套利与涨跌停“自补仓对冲”"></a>五、事件套利与涨跌停“自补仓对冲”</h2><h3 id="1-常规事件套利（套停牌-涨停股）"><a href="#1-常规事件套利（套停牌-涨停股）" class="headerlink" title="1. 常规事件套利（套停牌&#x2F;涨停股）"></a>1. 常规事件套利（套停牌&#x2F;涨停股）</h3><p>当权重成分股因重组、增持停牌或一字涨停买不进时（前提是 PCF 未设为必须现金替代）：二级市场买 ETF → 赎回成一篮子股票 → 卖出其余成分股（或期货对冲）→ 账户里只留存该停牌&#x2F;涨停股，待复牌或开板后卖出获利。</p>
+<h3 id="2-进阶玩法：不融券放空-“次日早盘自补仓对冲”"><a href="#2-进阶玩法：不融券放空-“次日早盘自补仓对冲”" class="headerlink" title="2. 进阶玩法：不融券放空 + “次日早盘自补仓对冲”"></a>2. 进阶玩法：不融券放空 + “次日早盘自补仓对冲”</h3><p>在申购 ETF 时遇到涨停股买不到（或主动走“允许现金替代”），本质是<strong>零融券成本地欠了公募基金公司一批股票（形成空头）</strong>，由基金公司通常在 <strong>T+2 日下午（如 14:30）</strong> 代买交割并多退少补。</p>
+<ul>
+<li><strong>风险</strong>：T 日到 T+2 日这两天若该股继续暴涨，需高价补差价。</li>
+<li><strong>对冲闭环</strong>：<ol>
+<li><strong>T 日</strong>：通过现金替代申购 ETF，形成空头欠账（<code>-N 股</code>）。</li>
+<li><strong>T+1 日开板瞬间或早盘集合竞价后（如 9:33 前）</strong>：自己在二级市场买进 <code>+N 股</code>（自补仓），与欠账 100% 抵消，敞口归零。</li>
+<li><strong>T+2 日下午交割时点</strong>：基金公司代买交割销账的同时，把 T+1 自补仓买进的 <code>+N 股</code> 卖出平账，彻底锁死两日隔夜风险。</li>
+</ol>
+</li>
+</ul>
+<h3 id="3-真实净值回撤-vs-外部估值“虚假回撤”"><a href="#3-真实净值回撤-vs-外部估值“虚假回撤”" class="headerlink" title="3. 真实净值回撤 vs 外部估值“虚假回撤”"></a>3. 真实净值回撤 vs 外部估值“虚假回撤”</h3><p>做 ETF 现金替代与自补仓套利时，托管&#x2F;第三方估值表偶尔会出现远超真实亏损的“临时回撤尖刺”，常见原因有两个：</p>
+<ol>
+<li><strong>在途资金估不进去</strong>：申赎现金差额在途结算未回账；</li>
+<li><strong>保证金冻结与计价错配</strong>：现金替代先被多扣 10%~20% 溢价保证金，且自补仓股票与空头欠账在估值表上不同步，待 T+2 交割退补款回账后净值迅速弹回。</li>
+</ol>
+<blockquote>
+<p>核验方法：查看托管行逐日正式净值序列，若尖刺均在 2~3 个交易日内迅速修复，则为在途估值差；若未修复，则为真实交易亏损。</p>
+</blockquote>
+
+    </div>
+
+    <nav class="post-nav" aria-label="上下篇导航">
+      
+        <div></div>
+      
+      
+        <a class="post-nav-card next" href="/2026/12/25/pi-model-pricing-and-selection/">
+          <span class="post-nav-dir">OLDER →</span>
+          <span class="post-nav-title">Pi 模型选型：价格分层与按任务分配</span>
+        </a>
+      
+    </nav>
+  </article>
+
+  <aside class="post-aside">
+    
+      <section class="panel aside-toc">
+        <div class="panel-head">
+          <h2>OUTLINE // 目录</h2>
+        </div>
+        <nav class="toc-list" aria-label="文章目录">
+          <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A7%82%E7%82%B9"><span class="toc-text">核心观点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BE%88%E5%A4%9A-ETF-%E5%A5%97%E5%88%A9%E4%BB%8D%E5%9C%A8%E6%89%8B%E5%B7%A5%E5%81%9A%EF%BC%9F"><span class="toc-text">一、为什么很多 ETF 套利仍在手工做？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81PCF%EF%BC%88%E7%94%B3%E8%B4%AD%E8%B5%8E%E5%9B%9E%E6%B8%85%E5%8D%95%EF%BC%89%E7%9A%84%E5%BA%95%E5%B1%82%E9%80%BB%E8%BE%91%E4%B8%8E%E6%97%B6%E7%82%B9"><span class="toc-text">二、PCF（申购赎回清单）的底层逻辑与时点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E6%8B%BF%E5%88%B0%EF%BC%9F"><span class="toc-text">1. 什么时候拿到？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-PCF-%E6%9C%80%E5%85%B3%E9%94%AE%E7%9A%84-4-%E4%B8%AA%E5%AD%97%E6%AE%B5"><span class="toc-text">2. PCF 最关键的 4 个字段</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%8D%95%E5%81%9A%E5%A4%9A%E6%97%A5%E5%86%85-T0%EF%BC%9AETF-%E7%8B%AC%E6%9C%89%E7%9A%84%E2%80%9C%E5%8F%98%E7%9B%B8-T-0%E2%80%9D%E6%9C%BA%E5%88%B6"><span class="toc-text">三、单做多日内 T0：ETF 独有的“变相 T+0”机制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8D%95%E8%AF%81%E5%88%B8%E8%B4%A6%E6%88%B7%E5%8F%AA%E8%83%BD%E5%81%9A%E5%A4%9A%EF%BC%9F"><span class="toc-text">1. 为什么单证券账户只能做多？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%B8%A4%E6%9D%A1%E2%80%9C%E5%8F%98%E7%9B%B8-T-0%E2%80%9D%E8%B7%AF%E5%BE%84%E5%AF%B9%E6%AF%94%EF%BC%88%E5%85%B3%E9%94%AE%E7%9C%8B%E5%8D%B0%E8%8A%B1%E7%A8%8E%EF%BC%81%EF%BC%89"><span class="toc-text">2. 两条“变相 T+0”路径对比（关键看印花税！）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E8%B5%B0%E6%B3%95-B%EF%BC%88%E4%B9%B0%E7%AF%AE%E5%AD%90-%E2%86%92-%E7%94%B3%E8%B4%AD%E5%8D%96-ETF%EF%BC%89%E7%9A%84%E4%B8%A4%E5%A4%A7%E5%91%BD%E9%97%A8"><span class="toc-text">3. 走法 B（买篮子 → 申购卖 ETF）的两大命门</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%80%9F%E5%8A%A9%E8%82%A1%E6%8C%87%E6%9C%9F%E8%B4%A7%EF%BC%9A%E5%81%9A%E7%A9%BA%E8%B7%AF%E5%BE%84%E4%B8%8E%E6%9C%9F%E7%8E%B0%E5%9F%BA%E5%B7%AE%E5%A5%97%E5%88%A9"><span class="toc-text">四、借助股指期货：做空路径与期现基差套利</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%A6%82%E4%BD%95%E5%80%9F%E5%8A%A9%E8%82%A1%E6%8C%87%E6%9C%9F%E8%B4%A7%E5%AE%9E%E7%8E%B0%E2%80%9C%E5%81%9A%E7%A9%BA%E2%80%9D%EF%BC%9F"><span class="toc-text">1. 如何借助股指期货实现“做空”？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%9C%9F%E7%8E%B0%E5%A5%97%E5%88%A9%EF%BC%9A%E8%A6%81%E5%88%A4%E6%96%AD%E6%96%B9%E5%90%91%E5%90%97%EF%BC%9F"><span class="toc-text">2. 期现套利：要判断方向吗？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%AD%BB%E6%8B%BF%E5%88%B0%E4%BA%A4%E5%89%B2%E7%9A%84-3-%E4%B8%AA%E5%AE%9E%E6%88%98%E5%A4%A7%E5%9D%91"><span class="toc-text">3. 死拿到交割的 3 个实战大坑</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E4%BA%8B%E4%BB%B6%E5%A5%97%E5%88%A9%E4%B8%8E%E6%B6%A8%E8%B7%8C%E5%81%9C%E2%80%9C%E8%87%AA%E8%A1%A5%E4%BB%93%E5%AF%B9%E5%86%B2%E2%80%9D"><span class="toc-text">五、事件套利与涨跌停“自补仓对冲”</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%B8%B8%E8%A7%84%E4%BA%8B%E4%BB%B6%E5%A5%97%E5%88%A9%EF%BC%88%E5%A5%97%E5%81%9C%E7%89%8C-%E6%B6%A8%E5%81%9C%E8%82%A1%EF%BC%89"><span class="toc-text">1. 常规事件套利（套停牌&#x2F;涨停股）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E8%BF%9B%E9%98%B6%E7%8E%A9%E6%B3%95%EF%BC%9A%E4%B8%8D%E8%9E%8D%E5%88%B8%E6%94%BE%E7%A9%BA-%E2%80%9C%E6%AC%A1%E6%97%A5%E6%97%A9%E7%9B%98%E8%87%AA%E8%A1%A5%E4%BB%93%E5%AF%B9%E5%86%B2%E2%80%9D"><span class="toc-text">2. 进阶玩法：不融券放空 + “次日早盘自补仓对冲”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E7%9C%9F%E5%AE%9E%E5%87%80%E5%80%BC%E5%9B%9E%E6%92%A4-vs-%E5%A4%96%E9%83%A8%E4%BC%B0%E5%80%BC%E2%80%9C%E8%99%9A%E5%81%87%E5%9B%9E%E6%92%A4%E2%80%9D"><span class="toc-text">3. 真实净值回撤 vs 外部估值“虚假回撤”</span></a></li></ol></li></ol>
+        </nav>
+      </section>
+    
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="cyan">META // 信息</h2>
+      </div>
+      <div class="aside-kv">
+        <div class="aside-kv-row"><span>作者</span><b>Euclid Jie</b></div>
+        <div class="aside-kv-row"><span>发布</span><b>2026-12-30</b></div>
+        <div class="aside-kv-row"><span>字数</span><b>3095</b></div>
+        <div class="aside-kv-row"><span>阅读</span><b>~8 min</b></div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <a class="btn" href="/">← 首页</a>
+        <a class="btn" href="/archives/">归档</a>
+      </div>
+    </section>
+  </aside>
+</div>
+
+    </main>
+    
+<footer class="tui-footer">
+  <span class="ok">● ONLINE</span>
+  <span class="sep">|</span>
+  <span class="path">~/2026/12/30/etf-arbitrage-mechanics/</span>
+  
+    <span class="sep">|</span>
+    <span>READ <span class="prog" id="read-progress">0%</span></span>
+  
+  <span class="right">
+    <span class="hide-sm">© 2023–2026 Euclid Jie</span>
+    
+      <a href="mailto:ouweijie123@outlook.com" class="hide-sm">Email</a>
+    
+    <button type="button" class="tui-top-btn" id="tui-top-btn">↑ TOP</button>
+  </span>
+</footer>
+
+  </div>
+  <script src="/js/paper-tui.js"></script>
+</body>
+</html>
